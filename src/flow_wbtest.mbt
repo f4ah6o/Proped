@@ -30,12 +30,12 @@ test "flow layout respects custom node sizes" {
   let config = FlowLayoutConfig::default()
   let wide = {
     ..FlowNode::new("wide", "Wide", 0),
-    size: { width: 500, height: 200 },
+    size: { width: 500, height: 200, },
   }
   let next = FlowNode::new("next", "Next", 1)
   let lower = {
     ..FlowNode::new("lower", "Lower", 0),
-    size: { width: 120, height: 160 },
+    size: { width: 120, height: 160, },
   }
   let graph = layout_flow(FlowGraph::new([wide, next, lower], []), config)
   assert_true(
@@ -154,10 +154,10 @@ test "run report adapts to flow graph and SVG" {
         depth: 0,
         dependencies: ["view.mbt"],
       },
-      { id: "done", html: "<p>Done</p>", depth: 1, dependencies: ["view.mbt"] },
+      { id: "done", html: "<p>Done</p>", depth: 1, dependencies: ["view.mbt"], },
     ],
     transitions: [
-      { from: "idle", action_id: "start", action: "Start", to: "done" },
+      { from: "idle", action_id: "start", action: "Start", to: "done", },
     ],
     failures: [],
     diagnostics: [],
@@ -181,15 +181,15 @@ test "Atlas aggregates samples and marks only the failing trace path" {
     strategy: "xorshift64",
     steps: 4,
     states: [
-      { id: "a", html: "<p>A</p>", depth: 0, dependencies: [] },
-      { id: "c", html: "<p>C</p>", depth: 1, dependencies: [] },
-      { id: "b", html: "<p>B</p>", depth: 2, dependencies: [] },
+      { id: "a", html: "<p>A</p>", depth: 0, dependencies: [], },
+      { id: "c", html: "<p>C</p>", depth: 1, dependencies: [], },
+      { id: "b", html: "<p>B</p>", depth: 2, dependencies: [], },
     ],
     transitions: [
-      { from: "a", action_id: "start", action: "Start", to: "b" },
-      { from: "a", action_id: "start", action: "Start", to: "b" },
-      { from: "a", action_id: "to-c", action: "ToC", to: "c" },
-      { from: "c", action_id: "start", action: "Start", to: "b" },
+      { from: "a", action_id: "start", action: "Start", to: "b", },
+      { from: "a", action_id: "start", action: "Start", to: "b", },
+      { from: "a", action_id: "to-c", action: "ToC", to: "c", },
+      { from: "c", action_id: "start", action: "Start", to: "b", },
     ],
     failures: [
       {
@@ -198,8 +198,8 @@ test "Atlas aggregates samples and marks only the failing trace path" {
         state_id: "b",
         trace: ["Start"],
         structured_trace: [
-          { from: "a", action_id: "to-c", action: "ToC", to: "c" },
-          { from: "c", action_id: "start", action: "Start", to: "b" },
+          { from: "a", action_id: "to-c", action: "ToC", to: "c", },
+          { from: "c", action_id: "start", action: "Start", to: "b", },
         ],
       },
     ],
@@ -223,11 +223,11 @@ test "Atlas aggregates samples and marks only the failing trace path" {
     strategy: "xorshift64",
     steps: 1,
     states: [
-      { id: "a", html: "<p>A</p>", depth: 0, dependencies: [] },
-      { id: "b", html: "<p>B</p>", depth: 1, dependencies: [] },
-      { id: "c", html: "<p>C</p>", depth: 1, dependencies: [] },
+      { id: "a", html: "<p>A</p>", depth: 0, dependencies: [], },
+      { id: "b", html: "<p>B</p>", depth: 1, dependencies: [], },
+      { id: "c", html: "<p>C</p>", depth: 1, dependencies: [], },
     ],
-    transitions: [{ from: "a", action_id: "raw", action: "Raw", to: "b" }],
+    transitions: [{ from: "a", action_id: "raw", action: "Raw", to: "b", }],
     failures: [
       {
         property: "minimized fails",
@@ -235,7 +235,7 @@ test "Atlas aggregates samples and marks only the failing trace path" {
         state_id: "c",
         trace: ["Shrunk"],
         structured_trace: [
-          { from: "a", action_id: "shrunk", action: "Shrunk", to: "c" },
+          { from: "a", action_id: "shrunk", action: "Shrunk", to: "c", },
         ],
       },
     ],

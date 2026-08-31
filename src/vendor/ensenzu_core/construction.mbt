@@ -159,7 +159,7 @@ fn ideal_no_load_point(
 
 ///|
 fn PlotPoint::PlotPoint(x~ : Double, y~ : Double) -> Self {
-  { x, y }
+  { x, y, }
 }
 
 ///|
@@ -353,5 +353,5 @@ fn PlotBounds::covering_l_type_construction(
       max_y = p.y
     }
   }
-  { min_x, max_x, min_y, max_y }
+  { min_x, max_x, min_y, max_y, }
 }

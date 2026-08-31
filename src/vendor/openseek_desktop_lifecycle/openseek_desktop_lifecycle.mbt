@@ -393,18 +393,18 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     ToggleTerminal =>
       if model.terminal_open {
-        { ..model, terminal_open: false, status: "Terminal hidden" }
+        { ..model, terminal_open: false, status: "Terminal hidden", }
       } else if model.terminal_tabs.is_empty() {
         let key = model.next_terminal_key
         {
           ..model,
           terminal_open: true,
-          terminal_tabs: [{ key, id: None, status: TerminalOpening }],
+          terminal_tabs: [{ key, id: None, status: TerminalOpening, }],
           next_terminal_key: key + 1,
           status: "Terminal mounted",
         }
       } else {
-        { ..model, terminal_open: true, status: "Terminal shown" }
+        { ..model, terminal_open: true, status: "Terminal shown", }
       }
     EmulatorReady(key, cols, rows) =>
       match terminal_tab_index(model, key) {
@@ -435,7 +435,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
           }
         }
         _ =>
-          { ..model, pending_terminal_opens, status: "Orphan terminal closed" }
+          { ..model, pending_terminal_opens, status: "Orphan terminal closed", }
       }
     }
     TerminalClosed(key) => {
@@ -473,10 +473,10 @@ pub fn update(model : Model, msg : Msg) -> Model {
     FileSelected(path) => {
       let tabs = model.file_tabs.copy()
       if file_tab_index(model, path) is None {
-        tabs.push({ path, state: FileLoading })
+        tabs.push({ path, state: FileLoading, })
       }
       record_file_read(
-        { ..model, file_tabs: tabs, active_file: Some(path) },
+        { ..model, file_tabs: tabs, active_file: Some(path), },
         model.file_owner,
         path,
       )

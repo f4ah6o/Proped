@@ -46,7 +46,7 @@ pub(all) enum Msg {
 pub fn initial() -> Model {
   {
     draft: "",
-    snapshot: { version: 0, todos: [] },
+    snapshot: { version: 0, todos: [], },
     loading: true,
     error: None,
     pending_effects: [],
@@ -63,7 +63,7 @@ fn record_effect(model : Model, operation : String, payload : String) -> Model {
     operation,
     payload,
   })
-  { ..model, pending_effects, next_effect_id: model.next_effect_id + 1 }
+  { ..model, pending_effects, next_effect_id: model.next_effect_id + 1, }
 }
 
 ///|
@@ -80,27 +80,31 @@ fn existing_todo(model : Model, id : Int) -> Bool {
 pub fn update(model : Model, msg : Msg) -> Model {
   match msg {
     Load =>
-      record_effect({ ..model, loading: true, error: None }, "list_todos", "{}")
+      record_effect(
+        { ..model, loading: true, error: None, },
+        "list_todos",
+        "{}",
+      )
     DraftChanged(draft) => { ..model, draft, }
     Create if model.draft.trim().is_empty() => model
     Create =>
       record_effect(
-        { ..model, draft: "", error: None },
+        { ..model, draft: "", error: None, },
         "create_todo",
         model.draft,
       )
     SetCompleted(id, completed) =>
       record_effect(
-        { ..model, error: None },
+        { ..model, error: None, },
         "set_todo_completed",
         "id=\{id};completed=\{completed}",
       )
     Delete(id) =>
-      record_effect({ ..model, error: None }, "delete_todo", "id=\{id}")
+      record_effect({ ..model, error: None, }, "delete_todo", "id=\{id}")
     SnapshotReceived(snapshot) =>
-      { ..model, snapshot, loading: false, error: None, pending_effects: [] }
+      { ..model, snapshot, loading: false, error: None, pending_effects: [], }
     CommandFailed(error) =>
-      { ..model, loading: false, error: Some(error), pending_effects: [] }
+      { ..model, loading: false, error: Some(error), pending_effects: [], }
   }
 }
 
@@ -109,9 +113,9 @@ fn snapshot(version : Int) -> TodoSnapshot {
   let todos = if version == 0 {
     []
   } else {
-    [{ id: 1, title: "todo-v\{version}", completed: version >= 2 }]
+    [{ id: 1, title: "todo-v\{version}", completed: version >= 2, }]
   }
-  { version, todos }
+  { version, todos, }
 }
 
 ///|
@@ -315,5 +319,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 192, max_depth: 10, max_states: 320, seed: 53, shrink_budget: 4096 }
+  { cases: 192, max_depth: 10, max_states: 320, seed: 53, shrink_budget: 4096, }
 }

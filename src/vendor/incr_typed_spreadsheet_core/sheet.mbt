@@ -648,7 +648,7 @@ fn trace_from_revision_snapshots(
     }
   })
 
-  { recomputed, changed, unchanged }
+  { recomputed, changed, unchanged, }
 }
 
 ///|

@@ -65,7 +65,7 @@ fn parse_args(raw : Array[String]) -> CliArgs {
     }
     index = index + 1
   }
-  { json, output, positionals, help, error }
+  { json, output, positionals, help, error, }
 }
 
 ///|
@@ -958,7 +958,7 @@ fn external_run_policy(
 ) -> ExternalRunPolicy {
   match manifest.finding_visibility {
     @disclosure.PublicBug =>
-      { output: "\{output_root}/\{manifest.id}", details_withheld: false }
+      { output: "\{output_root}/\{manifest.id}", details_withheld: false, }
     @disclosure.PrivateSecurity =>
       {
         output: ".private/disclosures/\{manifest.id}/run",

@@ -43,7 +43,7 @@ pub(all) enum Msg {
 
 ///|
 pub fn initial() -> Model {
-  { title: "", items: [], next: 0, tab: All }
+  { title: "", items: [], next: 0, tab: All, }
 }
 
 ///|
@@ -84,8 +84,8 @@ pub fn update(model : Model, msg : Msg) -> Model {
     Add if model.title == "" => model
     Add => {
       let items = model.items.copy()
-      items.push({ id: model.next, title: model.title, done: false })
-      { ..model, title: "", items, next: model.next + 1 }
+      items.push({ id: model.next, title: model.title, done: false, })
+      { ..model, title: "", items, next: model.next + 1, }
     }
     Delete(id) =>
       match item_index(model.items, id) {
@@ -101,7 +101,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         Some(index) => {
           let items = model.items.copy()
           let item = items[index]
-          items[index] = { ..item, done: !item.done }
+          items[index] = { ..item, done: !item.done, }
           { ..model, items, }
         }
         None => model
@@ -362,5 +362,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 192, max_depth: 14, max_states: 320, seed: 29, shrink_budget: 4096 }
+  { cases: 192, max_depth: 14, max_states: 320, seed: 29, shrink_budget: 4096, }
 }

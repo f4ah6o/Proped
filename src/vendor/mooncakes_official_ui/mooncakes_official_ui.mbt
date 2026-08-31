@@ -107,10 +107,10 @@ fn record_request(model : Model, domain : RequestDomain) -> Model {
     SubmitTitle(title) => ("submit-title", "title=\{title}")
   }
   requests.push({
-    effect: { id, kind: @external.HttpRequest, operation, payload },
+    effect: { id, kind: @external.HttpRequest, operation, payload, },
     domain,
   })
-  { ..model, pending_requests: requests, next_request_id: id + 1 }
+  { ..model, pending_requests: requests, next_request_id: id + 1, }
 }
 
 ///|
@@ -165,7 +165,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
   match msg {
     ShowSurface(surface) => { ..model, surface, }
     ReloadBuilds =>
-      record_request({ ..model, queue: Loading, recent: Loading }, Builds)
+      record_request({ ..model, queue: Loading, recent: Loading, }, Builds)
     BuildsLoaded(request_id, fixture) => {
       let label = fixture.to_string()
       {
@@ -178,9 +178,9 @@ pub fn update(model : Model, msg : Msg) -> Model {
     }
     BuildsDecodeFailed(request_id, _) | BuildsFailed(request_id) =>
       apply_build_failure(model, request_id)
-    ToggleTheme => { ..model, theme_dark: !model.theme_dark }
-    SelectHeroTab(index) => { ..model, hero_tab: index }
-    SelectCarousel(index) => { ..model, carousel_index: index }
+    ToggleTheme => { ..model, theme_dark: !model.theme_dark, }
+    SelectHeroTab(index) => { ..model, hero_tab: index, }
+    SelectCarousel(index) => { ..model, carousel_index: index, }
     EditTitle(title) =>
       {
         ..model,
@@ -191,7 +191,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
     SubmitTitle =>
       match model.tutorial_warning {
         Some(message) =>
-          { ..model, tutorial_server_message: Some("not sent: \{message}") }
+          { ..model, tutorial_server_message: Some("not sent: \{message}"), }
         None =>
           record_request(
             {
@@ -576,5 +576,11 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 512, max_depth: 10, max_states: 960, seed: 107, shrink_budget: 4096 }
+  {
+    cases: 512,
+    max_depth: 10,
+    max_states: 960,
+    seed: 107,
+    shrink_budget: 4096,
+  }
 }

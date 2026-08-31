@@ -88,7 +88,7 @@ pub(all) struct FlowLayoutConfig {
 
 ///|
 pub fn FlowViewport::default() -> FlowViewport {
-  { x: 0, y: 0, zoom_percent: 100, width: 0, height: 0 }
+  { x: 0, y: 0, zoom_percent: 100, width: 0, height: 0, }
 }
 
 ///|
@@ -109,7 +109,7 @@ pub fn FlowNode::new(id : String, label : String, rank : Int) -> FlowNode {
     id,
     label,
     rank,
-    position: { x: 0, y: 0 },
+    position: { x: 0, y: 0, },
     size: {
       width: config.default_node_width,
       height: config.default_node_height,
@@ -144,7 +144,12 @@ pub fn FlowGraph::new(
   nodes : Array[FlowNode],
   edges : Array[FlowEdge],
 ) -> FlowGraph {
-  { nodes, edges, viewport: FlowViewport::default(), selection: EmptySelection }
+  {
+    nodes,
+    edges,
+    viewport: FlowViewport::default(),
+    selection: EmptySelection,
+  }
 }
 
 ///|
@@ -197,7 +202,7 @@ fn normalize_flow_nodes(
     } else {
       config.default_node_height
     }
-    normalized.push({ ..node, size: { width, height } })
+    normalized.push({ ..node, size: { width, height, }, })
   }
   normalized
 }
@@ -269,35 +274,38 @@ fn route_flow_edge(
         let loop_x = source_right + 36
         let top_y = source.position.y - 24
         [
-          { x: source_right, y: source_y },
-          { x: loop_x, y: source_y },
-          { x: loop_x, y: top_y },
-          { x: source.position.x + source.size.width / 2, y: top_y },
-          { x: source.position.x + source.size.width / 2, y: source.position.y },
+          { x: source_right, y: source_y, },
+          { x: loop_x, y: source_y, },
+          { x: loop_x, y: top_y, },
+          { x: source.position.x + source.size.width / 2, y: top_y, },
+          {
+            x: source.position.x + source.size.width / 2,
+            y: source.position.y,
+          },
         ]
       } else if source.position.x > target.position.x {
         let middle_x = (source_left + target_right) / 2
         [
-          { x: source_left, y: source_y },
-          { x: middle_x, y: source_y },
-          { x: middle_x, y: target_y },
-          { x: target_right, y: target_y },
+          { x: source_left, y: source_y, },
+          { x: middle_x, y: source_y, },
+          { x: middle_x, y: target_y, },
+          { x: target_right, y: target_y, },
         ]
       } else if source.position.x < target.position.x {
         let middle_x = (source_right + target_left) / 2
         [
-          { x: source_right, y: source_y },
-          { x: middle_x, y: source_y },
-          { x: middle_x, y: target_y },
-          { x: target_left, y: target_y },
+          { x: source_right, y: source_y, },
+          { x: middle_x, y: source_y, },
+          { x: middle_x, y: target_y, },
+          { x: target_left, y: target_y, },
         ]
       } else {
         let lane_x = flow_max(source_right, target_right) + 36
         [
-          { x: source_right, y: source_y },
-          { x: lane_x, y: source_y },
-          { x: lane_x, y: target_y },
-          { x: target_right, y: target_y },
+          { x: source_right, y: source_y, },
+          { x: lane_x, y: source_y, },
+          { x: lane_x, y: target_y, },
+          { x: target_right, y: target_y, },
         ]
       }
     }
@@ -322,9 +330,9 @@ pub fn layout_flow(graph : FlowGraph, config : FlowLayoutConfig) -> FlowGraph {
   }
   let edges : Array[FlowEdge] = []
   for edge in graph.edges {
-    edges.push({ ..edge, route: route_flow_edge(edge, nodes) })
+    edges.push({ ..edge, route: route_flow_edge(edge, nodes), })
   }
-  { ..graph, nodes, edges }
+  { ..graph, nodes, edges, }
 }
 
 ///|
@@ -399,9 +407,9 @@ pub fn flow_bounds(graph : FlowGraph) -> FlowBounds {
     }
   }
   if found {
-    { x: left, y: top, width: right - left, height: bottom - top }
+    { x: left, y: top, width: right - left, height: bottom - top, }
   } else {
-    { x: 0, y: 0, width: 0, height: 0 }
+    { x: 0, y: 0, width: 0, height: 0, }
   }
 }
 
@@ -469,7 +477,7 @@ pub fn fit_flow_view(
   if bounds.width <= 0 || bounds.height <= 0 {
     return {
       ..graph,
-      viewport: { x: 0, y: 0, zoom_percent: 100, width, height },
+      viewport: { x: 0, y: 0, zoom_percent: 100, width, height, },
     }
   }
   let available_width = flow_max(1, width - padding * 2)
@@ -497,12 +505,12 @@ pub fn clear_flow_selection(graph : FlowGraph) -> FlowGraph {
   let nodes : Array[FlowNode] = []
   let edges : Array[FlowEdge] = []
   for node in graph.nodes {
-    nodes.push({ ..node, selected: false })
+    nodes.push({ ..node, selected: false, })
   }
   for edge in graph.edges {
-    edges.push({ ..edge, selected: false })
+    edges.push({ ..edge, selected: false, })
   }
-  { ..graph, nodes, edges, selection: EmptySelection }
+  { ..graph, nodes, edges, selection: EmptySelection, }
 }
 
 ///|
@@ -511,12 +519,12 @@ pub fn select_flow_node(graph : FlowGraph, id : String) -> FlowGraph {
   let nodes : Array[FlowNode] = []
   let edges : Array[FlowEdge] = []
   for node in graph.nodes {
-    nodes.push({ ..node, selected: node.id == id })
+    nodes.push({ ..node, selected: node.id == id, })
   }
   for edge in graph.edges {
-    edges.push({ ..edge, selected: false })
+    edges.push({ ..edge, selected: false, })
   }
-  { ..graph, nodes, edges, selection: NodeSelection(id) }
+  { ..graph, nodes, edges, selection: NodeSelection(id), }
 }
 
 ///|
@@ -525,12 +533,12 @@ pub fn select_flow_edge(graph : FlowGraph, id : String) -> FlowGraph {
   let nodes : Array[FlowNode] = []
   let edges : Array[FlowEdge] = []
   for node in graph.nodes {
-    nodes.push({ ..node, selected: false })
+    nodes.push({ ..node, selected: false, })
   }
   for edge in graph.edges {
-    edges.push({ ..edge, selected: edge.id == id })
+    edges.push({ ..edge, selected: edge.id == id, })
   }
-  { ..graph, nodes, edges, selection: EdgeSelection(id) }
+  { ..graph, nodes, edges, selection: EdgeSelection(id), }
 }
 
 ///|
@@ -588,7 +596,7 @@ fn write_flow_path(output : StringBuilder, route : Array[FlowPoint]) -> Unit {
 ///|
 fn flow_svg_view_box(graph : FlowGraph) -> FlowBounds {
   if graph.viewport.width > 0 && graph.viewport.height > 0 {
-    { x: 0, y: 0, width: graph.viewport.width, height: graph.viewport.height }
+    { x: 0, y: 0, width: graph.viewport.width, height: graph.viewport.height, }
   } else {
     let bounds = transformed_flow_bounds(graph)
     {

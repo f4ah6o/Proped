@@ -201,25 +201,25 @@ pub fn default_app_fields() -> AppFields {
 ///|
 fn AppFields::set(self : Self, key : FieldKey, value : String) -> Self {
   match key {
-    PhaseVoltage => { ..self, phase_voltage: value }
-    Frequency => { ..self, frequency: value }
-    Poles => { ..self, poles: value }
-    Phases => { ..self, phases: value }
-    R1 => { ..self, r1: value }
-    X1 => { ..self, x1: value }
-    R2 => { ..self, r2: value }
-    X2 => { ..self, x2: value }
-    Xm => { ..self, xm: value }
-    CoreLossResistance => { ..self, core_loss_resistance: value }
-    MechanicalLoss => { ..self, mechanical_loss: value }
-    NoLoadInputPower => { ..self, no_load_input_power: value }
-    NoLoadCurrent => { ..self, no_load_current: value }
-    LockedRotorVoltage => { ..self, locked_rotor_voltage: value }
-    LockedRotorInputPower => { ..self, locked_rotor_input_power: value }
-    LockedRotorCurrent => { ..self, locked_rotor_current: value }
-    Width => { ..self, width: value }
-    Height => { ..self, height: value }
-    OutputPower => { ..self, output_power: value }
+    PhaseVoltage => { ..self, phase_voltage: value, }
+    Frequency => { ..self, frequency: value, }
+    Poles => { ..self, poles: value, }
+    Phases => { ..self, phases: value, }
+    R1 => { ..self, r1: value, }
+    X1 => { ..self, x1: value, }
+    R2 => { ..self, r2: value, }
+    X2 => { ..self, x2: value, }
+    Xm => { ..self, xm: value, }
+    CoreLossResistance => { ..self, core_loss_resistance: value, }
+    MechanicalLoss => { ..self, mechanical_loss: value, }
+    NoLoadInputPower => { ..self, no_load_input_power: value, }
+    NoLoadCurrent => { ..self, no_load_current: value, }
+    LockedRotorVoltage => { ..self, locked_rotor_voltage: value, }
+    LockedRotorInputPower => { ..self, locked_rotor_input_power: value, }
+    LockedRotorCurrent => { ..self, locked_rotor_current: value, }
+    Width => { ..self, width: value, }
+    Height => { ..self, height: value, }
+    OutputPower => { ..self, output_power: value, }
   }
 }
 
@@ -479,7 +479,7 @@ fn render_from_params(params : AppParams) -> RenderResult raise RenderError {
     InvalidInput(msg) | GeometryError(msg) => raise RenderError(msg)
   }
   let (characteristics, line_lengths) = values
-  { svg, characteristics, line_lengths }
+  { svg, characteristics, line_lengths, }
 }
 
 ///|
@@ -552,7 +552,7 @@ fn record_download(model : Model) -> Model {
     operation: "download-svg",
     payload: "circle-diagram.svg;bytes=\{model.svg.length()}",
   })
-  { ..model, pending_effects, next_effect_id: model.next_effect_id + 1 }
+  { ..model, pending_effects, next_effect_id: model.next_effect_id + 1, }
 }
 
 ///|
@@ -574,7 +574,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
     }
     ChangeInputSource(source) =>
       model_from_fields_with_state(
-        { ..model.fields, input_source: source },
+        { ..model.fields, input_source: source, },
         previous_svg=model.svg,
         previous_characteristics=model.characteristics,
         previous_line_lengths=model.line_lengths,
@@ -582,8 +582,8 @@ pub fn update(model : Model, msg : Msg) -> Model {
         pending_effects=model.pending_effects,
         next_effect_id=model.next_effect_id,
       )
-    RequestReset => { ..model, confirm_reset: true }
-    CancelReset => { ..model, confirm_reset: false }
+    RequestReset => { ..model, confirm_reset: true, }
+    CancelReset => { ..model, confirm_reset: false, }
     Reset =>
       model_from_fields_with_state(
         default_app_fields(),
@@ -599,7 +599,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
       } else {
         record_download(model)
       }
-    ToggleAdvanced => { ..model, show_advanced: !model.show_advanced }
+    ToggleAdvanced => { ..model, show_advanced: !model.show_advanced, }
   }
 }
 
@@ -959,5 +959,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 384, max_depth: 5, max_states: 900, seed: 59, shrink_budget: 8192 }
+  { cases: 384, max_depth: 5, max_states: 900, seed: 59, shrink_budget: 8192, }
 }

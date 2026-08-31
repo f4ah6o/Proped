@@ -12,8 +12,8 @@ enum CounterMsg {
 ///|
 fn counter_update(model : CounterModel, msg : CounterMsg) -> CounterModel {
   match msg {
-    Inc(amount) => { count: model.count + amount }
-    Reset => { count: 0 }
+    Inc(amount) => { count: model.count + amount, }
+    Reset => { count: 0, }
   }
 }
 
@@ -47,7 +47,7 @@ fn counter_machine(
   actions : (CounterModel) -> Array[CounterMsg],
 ) -> Machine[CounterModel, CounterMsg] {
   {
-    initial: { count: 0 },
+    initial: { count: 0, },
     update: counter_update,
     actions,
     shrink: shrink_counter_msg,
@@ -80,11 +80,11 @@ enum GateMsg {
 ///|
 fn gate_machine() -> Machine[GateModel, GateMsg] {
   {
-    initial: { open: false, submitted: false },
+    initial: { open: false, submitted: false, },
     update: fn(model, msg) {
       match msg {
-        OpenGate => { open: true, submitted: model.submitted }
-        SubmitGate => { open: model.open, submitted: true }
+        OpenGate => { open: true, submitted: model.submitted, }
+        SubmitGate => { open: model.open, submitted: true, }
       }
     },
     actions: fn(model) {
@@ -161,8 +161,8 @@ struct CollisionModel {
 ///|
 fn state_collision_machine() -> Machine[CollisionModel, Unit] {
   {
-    initial: { value: 0 },
-    update: fn(model, _) { { value: model.value + 1 } },
+    initial: { value: 0, },
+    update: fn(model, _) { { value: model.value + 1, } },
     actions: fn(model) { if model.value == 0 { [()] } else { [] } },
     shrink: fn(_) { [] },
     render: fn(model) { "<p>\{model.value}</p>" },
@@ -217,13 +217,13 @@ fn duplicate_label_machine(collision : Bool) -> Machine[Int, LabelMsg] {
 ///|
 fn left_only_label_machine() -> Machine[Int, LabelMsg] {
   let machine = duplicate_label_machine(false)
-  { ..machine, actions: fn(_) { [LabelLeft] } }
+  { ..machine, actions: fn(_) { [LabelLeft] }, }
 }
 
 ///|
 fn left_only_colliding_label_machine() -> Machine[Int, LabelMsg] {
   let machine = duplicate_label_machine(true)
-  { ..machine, actions: fn(_) { [LabelLeft] } }
+  { ..machine, actions: fn(_) { [LabelLeft] }, }
 }
 
 ///|
@@ -234,7 +234,7 @@ fn config_for_tests(
   seed : Int,
   shrink_budget : Int,
 ) -> RunConfig {
-  { cases, max_depth, max_states, seed, shrink_budget }
+  { cases, max_depth, max_states, seed, shrink_budget, }
 }
 
 ///|

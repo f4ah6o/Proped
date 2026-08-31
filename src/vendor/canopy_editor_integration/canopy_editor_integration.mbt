@@ -162,7 +162,7 @@ fn apply_callback(model : Model, callback : PendingCallback) -> Model {
         command,
       )
     }
-    FocusChanged(value) => { ..model, focused: value }
+    FocusChanged(value) => { ..model, focused: value, }
   }
 }
 
@@ -184,25 +184,25 @@ pub fn initial() -> Model {
     pending: [],
     next_callback_id: 1,
     commands: [Mount(1, "ideal-editor", "ideal-editor-host")],
-    context_menu: { open: false, focused: None, item_count: 3 },
+    context_menu: { open: false, focused: None, item_count: 3, },
   }
 }
 
 ///|
 pub fn update(model : Model, msg : Msg) -> Model {
   match msg {
-    MountCompleted => { ..model, mounted: true }
+    MountCompleted => { ..model, mounted: true, }
     MountRequested => {
       let generation = model.generation + 1
       append_command(
-        { ..model, mounted: false, generation },
+        { ..model, mounted: false, generation, },
         Mount(generation, model.editor_id, model.host_id),
       )
     }
     UnmountRequested => {
       let generation = model.generation + 1
       append_command(
-        { ..model, mounted: false, focused: false, generation },
+        { ..model, mounted: false, focused: false, generation, },
         Unmount(model.generation),
       )
     }
@@ -253,12 +253,12 @@ pub fn update(model : Model, msg : Msg) -> Model {
     ContextMenuOpen =>
       {
         ..model,
-        context_menu: { ..model.context_menu, open: true, focused: Some(0) },
+        context_menu: { ..model.context_menu, open: true, focused: Some(0), },
       }
     ContextMenuClose =>
       {
         ..model,
-        context_menu: { ..model.context_menu, open: false, focused: None },
+        context_menu: { ..model.context_menu, open: false, focused: None, },
       }
     ContextMenuFocus(index) =>
       if model.context_menu.open &&
@@ -266,7 +266,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         index < model.context_menu.item_count {
         {
           ..model,
-          context_menu: { ..model.context_menu, focused: Some(index) },
+          context_menu: { ..model.context_menu, focused: Some(index), },
         }
       } else {
         model
@@ -570,5 +570,11 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 384, max_depth: 12, max_states: 900, seed: 107, shrink_budget: 4096 }
+  {
+    cases: 384,
+    max_depth: 12,
+    max_states: 900,
+    seed: 107,
+    shrink_budget: 4096,
+  }
 }

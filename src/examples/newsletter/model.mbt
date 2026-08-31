@@ -15,7 +15,7 @@ pub(all) enum Msg {
 
 ///|
 pub fn initial() -> Model {
-  { email: "", consented: false, submitted: false }
+  { email: "", consented: false, submitted: false, }
 }
 
 ///|
@@ -39,12 +39,12 @@ pub fn phase(model : Model) -> String {
 ///|
 pub fn update(model : Model, msg : Msg) -> Model {
   match msg {
-    SetEmail(email) => { email, consented: model.consented, submitted: false }
+    SetEmail(email) => { email, consented: model.consented, submitted: false, }
     ToggleConsent =>
-      { email: model.email, consented: !model.consented, submitted: false }
+      { email: model.email, consented: !model.consented, submitted: false, }
     Submit =>
       if ready(model) {
-        { email: model.email, consented: model.consented, submitted: true }
+        { email: model.email, consented: model.consented, submitted: true, }
       } else {
         model
       }

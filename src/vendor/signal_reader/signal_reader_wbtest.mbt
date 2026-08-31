@@ -26,7 +26,7 @@ test "stale search response can replace results for a newer query" {
   let stale = update(
     second,
     SearchLoaded(1, "alpha", [
-      { item_id: 105, query: "alpha", title: "Result for alpha", saved: false },
+      { item_id: 105, query: "alpha", title: "Result for alpha", saved: false, },
     ]),
   )
   assert_eq(stale.search_query, "beta")

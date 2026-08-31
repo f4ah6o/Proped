@@ -6,17 +6,17 @@ pub struct Complex {
 
 ///|
 pub fn Complex::Complex(re~ : Double, im~ : Double) -> Self {
-  { re, im }
+  { re, im, }
 }
 
 ///|
 pub impl Add for Complex with fn add(self, other) {
-  { re: self.re + other.re, im: self.im + other.im }
+  { re: self.re + other.re, im: self.im + other.im, }
 }
 
 ///|
 pub impl Sub for Complex with fn sub(self, other) {
-  { re: self.re - other.re, im: self.im - other.im }
+  { re: self.re - other.re, im: self.im - other.im, }
 }
 
 ///|
@@ -38,7 +38,7 @@ pub impl Div for Complex with fn div(self, other) {
 
 ///|
 pub fn Complex::conj(self : Self) -> Self {
-  { re: self.re, im: -self.im }
+  { re: self.re, im: -self.im, }
 }
 
 ///|

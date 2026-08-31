@@ -196,7 +196,7 @@ pub fn branch_currents(
   let magnetizing = v / Complex(re=0.0, im=params.xm)
   let core = v / Complex(re=params.core_loss_resistance, im=0.0)
   let exciting = magnetizing + core
-  { exciting, rotor, input: exciting + rotor }
+  { exciting, rotor, input: exciting + rotor, }
 }
 
 ///|

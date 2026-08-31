@@ -152,7 +152,7 @@ fn build_snapshot_changes(
 ) -> Array[CellSnapshotChange] {
   let changes = []
   for index in 0..<ids.length() {
-    changes.push({ id: ids[index], before: before[index], after: after[index] })
+    changes.push({ id: ids[index], before: before[index], after: after[index], })
   }
   changes
 }

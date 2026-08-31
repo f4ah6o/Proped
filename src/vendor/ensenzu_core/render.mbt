@@ -60,10 +60,10 @@ fn StrokeWeight::width(self : Self) -> Double {
 ///|
 fn LabelAnchor::offset(self : Self) -> ScreenOffset {
   match self {
-    LeftUp => { dx: -LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_UP }
-    RightUp => { dx: LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_UP }
-    RightDown => { dx: LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_DOWN }
-    LeftDown => { dx: -LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_DOWN }
+    LeftUp => { dx: -LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_UP, }
+    RightUp => { dx: LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_UP, }
+    RightDown => { dx: LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_DOWN, }
+    LeftDown => { dx: -LABEL_OFFSET_X, dy: LABEL_OFFSET_Y_DOWN, }
   }
 }
 

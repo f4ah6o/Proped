@@ -86,15 +86,15 @@ fn cell_names() -> Array[String] {
 
 ///|
 fn empty_trace() -> TraceView {
-  { recomputed: [], changed: [], unchanged: [] }
+  { recomputed: [], changed: [], unchanged: [], }
 }
 
 ///|
 fn seed_committed() -> Array[CellDraft] {
   [
-    { cell: "A1", text: "10" },
-    { cell: "B1", text: "=A1 + 1" },
-    { cell: "C1", text: "" },
+    { cell: "A1", text: "10", },
+    { cell: "B1", text: "=A1 + 1", },
+    { cell: "C1", text: "", },
   ]
 }
 
@@ -123,7 +123,7 @@ fn update_text(
       })
     None => {
       let next = values.copy()
-      next.push({ cell, text })
+      next.push({ cell, text, })
       next
     }
   }
@@ -470,7 +470,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     }
     ResetProbe =>
-      { ..model, probe: replay_probe([]), status: "Reset backdating probe." }
+      { ..model, probe: replay_probe([]), status: "Reset backdating probe.", }
   }
 }
 
@@ -880,5 +880,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 448, max_depth: 10, max_states: 900, seed: 83, shrink_budget: 8192 }
+  { cases: 448, max_depth: 10, max_states: 900, seed: 83, shrink_budget: 8192, }
 }

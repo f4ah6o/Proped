@@ -153,7 +153,7 @@ fn record_request(
     item_id,
     saved,
   })
-  ({ ..model, pending_requests: requests, next_request_id: id + 1 }, id)
+  ({ ..model, pending_requests: requests, next_request_id: id + 1, }, id)
 }
 
 ///|
@@ -221,14 +221,14 @@ pub fn update(model : Model, msg : Msg) -> Model {
         LoadItems,
         subscription_id~,
       )
-      { ..recorded, latest_items_request_id: request_id }
+      { ..recorded, latest_items_request_id: request_id, }
     }
     OpenSearchModal =>
-      { ..model, search_modal_open: true, status_line: "Search is open." }
-    CloseSearchModal => { ..model, search_modal_open: false }
+      { ..model, search_modal_open: true, status_line: "Search is open.", }
+    CloseSearchModal => { ..model, search_modal_open: false, }
     UpdateSearchQuery(query) =>
       if !model.search_modal_open {
-        { ..model, search_query: query }
+        { ..model, search_query: query, }
       } else {
         let changed = {
           ..model,
@@ -237,7 +237,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
           status_line: "Searching...",
         }
         let (recorded, request_id) = record_request(changed, Search, query~)
-        { ..recorded, latest_search_request_id: request_id }
+        { ..recorded, latest_search_request_id: request_id, }
       }
     ToggleItemSaved(item_id, saved) => {
       let optimistic = {
@@ -258,7 +258,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         item_id~,
         saved~,
       )
-      { ..recorded, latest_saved_request_id: request_id }
+      { ..recorded, latest_saved_request_id: request_id, }
     }
     ItemsLoaded(request_id, _origin_subscription_id, items) =>
       {
@@ -619,5 +619,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 320, max_depth: 8, max_states: 720, seed: 67, shrink_budget: 4096 }
+  { cases: 320, max_depth: 8, max_states: 720, seed: 67, shrink_budget: 4096, }
 }

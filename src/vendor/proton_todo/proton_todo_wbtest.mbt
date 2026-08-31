@@ -1,7 +1,7 @@
 ///|
 test "upstream update accepts an older snapshot after a newer one" {
-  let newer = update(initial(), SnapshotReceived({ version: 2, todos: [] }))
-  let older = update(newer, SnapshotReceived({ version: 1, todos: [] }))
+  let newer = update(initial(), SnapshotReceived({ version: 2, todos: [], }))
+  let older = update(newer, SnapshotReceived({ version: 1, todos: [], }))
   assert_eq(older.snapshot.version, 1)
 }
 

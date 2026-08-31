@@ -38,7 +38,7 @@ pub struct CellId {
 ///|
 /// Creates a `CellId`.
 pub fn CellId::CellId(sheet_id : SheetId, address : String) -> CellId {
-  { sheet_id, address }
+  { sheet_id, address, }
 }
 
 ///|

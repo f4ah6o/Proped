@@ -235,7 +235,7 @@ fn OperatingReadout::from_construction(
 
 ///|
 fn DiagramCoordinate::from_plot_point(p : PlotPoint) -> Self {
-  { x: p.x, y: p.y }
+  { x: p.x, y: p.y, }
 }
 
 ///|

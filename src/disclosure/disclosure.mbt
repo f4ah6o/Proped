@@ -218,11 +218,11 @@ fn complete_files(
   private_bundle : Bool,
 ) -> Array[HandoffFile] {
   let files = [
-    { name: "issue.md", content: issue_markdown(spec) },
-    { name: "reproduction.md", content: reproduction_markdown(spec) },
-    { name: "fix-plan.md", content: fix_plan_markdown(spec) },
-    { name: "pr-body.md", content: pr_body_markdown(spec) },
-    { name: "machine.json", content: machine_json(spec, private_bundle) },
+    { name: "issue.md", content: issue_markdown(spec), },
+    { name: "reproduction.md", content: reproduction_markdown(spec), },
+    { name: "fix-plan.md", content: fix_plan_markdown(spec), },
+    { name: "pr-body.md", content: pr_body_markdown(spec), },
+    { name: "machine.json", content: machine_json(spec, private_bundle), },
   ]
   if private_bundle {
     files.push({

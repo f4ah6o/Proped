@@ -86,13 +86,13 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     XtermLoadFailed(generation, message) =>
       if current_callback(model, generation) && model.status is Loading {
-        { ..model, status: Failed("xterm.js failed: \{message}") }
+        { ..model, status: Failed("xterm.js failed: \{message}"), }
       } else {
         model
       }
     Data(generation, data) =>
       if current_callback(model, generation) && model.listeners_active {
-        { ..model, input_events: model.input_events + [data] }
+        { ..model, input_events: model.input_events + [data], }
       } else {
         model
       }
@@ -100,7 +100,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
       if current_callback(model, generation) && model.listeners_active {
         // Pinned upstream behavior: event dimensions are stored without
         // validating that xterm.js-compatible dimensions are positive.
-        { ..model, cols, rows }
+        { ..model, cols, rows, }
       } else {
         model
       }
@@ -114,15 +114,15 @@ pub fn update(model : Model, msg : Msg) -> Model {
       if model.status is Ready {
         // Strings model UTF-8 chunks at the managed boundary. No decoding or
         // concatenation occurs before xterm.js receives each write.
-        { ..model, writes: model.writes + [data] }
+        { ..model, writes: model.writes + [data], }
       } else {
         model
       }
     Resize(cols, rows) =>
       // Pinned upstream behavior: public resize updates logical state
       // immediately, even before Ready, and does not validate dimensions.
-      { ..model, cols, rows }
-    SetTheme(background, foreground) => { ..model, background, foreground }
+      { ..model, cols, rows, }
+    SetTheme(background, foreground) => { ..model, background, foreground, }
     Dispose =>
       if model.status is Disposed {
         model
@@ -404,5 +404,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 320, max_depth: 10, max_states: 640, seed: 97, shrink_budget: 4096 }
+  { cases: 320, max_depth: 10, max_states: 640, seed: 97, shrink_budget: 4096, }
 }

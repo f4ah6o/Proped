@@ -126,12 +126,12 @@ pub fn target_outside() -> String {
 
 ///|
 fn file(uri : String, name : String) -> WorkspaceStat {
-  { uri, name, kind: File, children: None }
+  { uri, name, kind: File, children: None, }
 }
 
 ///|
 fn directory(uri : String, name : String) -> WorkspaceStat {
-  { uri, name, kind: Directory, children: None }
+  { uri, name, kind: Directory, children: None, }
 }
 
 ///|
@@ -301,7 +301,7 @@ fn TreeNode::with_resolved(
 ///|
 fn TreeNode::with_resolve_failed(self : TreeNode, uri : String) -> TreeNode? {
   if self.uri == uri {
-    return Some({ ..self, resolve_failed: true })
+    return Some({ ..self, resolve_failed: true, })
   }
   match self.children {
     Some(children) => {
@@ -325,9 +325,9 @@ fn TreeNode::with_resolve_failed(self : TreeNode, uri : String) -> TreeNode? {
 fn TreeNode::toggle(self : TreeNode, uri : String) -> (TreeNode, Bool)? {
   if self.uri == uri {
     if self.expanded {
-      return Some(({ ..self, expanded: false }, false))
+      return Some(({ ..self, expanded: false, }, false))
     }
-    let next = { ..self, expanded: true, resolve_failed: false }
+    let next = { ..self, expanded: true, resolve_failed: false, }
     return Some((next, self.children is None))
   }
   match self.children {
@@ -337,7 +337,10 @@ fn TreeNode::toggle(self : TreeNode, uri : String) -> (TreeNode, Bool)? {
           Some((next, resolve)) =>
             return Some(
               (
-                { ..self, children: Some(replace_child(children, index, next)) },
+                {
+                  ..self,
+                  children: Some(replace_child(children, index, next)),
+                },
                 resolve,
               ),
             )
@@ -382,7 +385,7 @@ fn TreeNode::reveal_ancestors(
     Some(children) => {
       for child_index, child in children {
         if child.uri == ancestors[index] {
-          let expanded = { ..child, expanded: true }
+          let expanded = { ..child, expanded: true, }
           let (next, resolve_uri, done) = expanded.reveal_ancestors(
             ancestors,
             index + 1,
@@ -441,7 +444,7 @@ fn record_resolve(model : Model, uri : String) -> Model {
     uri,
     fixture_revision: model.provider_revision,
   })
-  { ..model, pending_resolves, next_effect_id: model.next_effect_id + 1 }
+  { ..model, pending_resolves, next_effect_id: model.next_effect_id + 1, }
 }
 
 ///|
@@ -449,14 +452,14 @@ fn continue_reveal(model : Model) -> Model {
   match (model.root, model.pending_reveal) {
     (Some(root), Some(target)) => {
       let (root, resolve_uri, done) = root.reveal_step(target)
-      let next = { ..model, root: Some(root) }
+      let next = { ..model, root: Some(root), }
       match resolve_uri {
         Some(uri) => record_resolve(next, uri)
         None =>
           if done {
-            { ..next, pending_reveal: None }
+            { ..next, pending_reveal: None, }
           } else {
-            { ..next, pending_reveal: None }
+            { ..next, pending_reveal: None, }
           }
       }
     }
@@ -484,7 +487,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
     Refresh => record_resolve(model, root_uri)
     SwitchFixture(revision) =>
       if revision == 1 || revision == 2 {
-        { ..model, provider_revision: revision }
+        { ..model, provider_revision: revision, }
       } else {
         model
       }
@@ -493,7 +496,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         Some(root) =>
           match root.toggle(uri) {
             Some((root, resolve)) => {
-              let next = { ..model, root: Some(root) }
+              let next = { ..model, root: Some(root), }
               if resolve {
                 record_resolve(next, uri)
               } else {
@@ -504,7 +507,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
           }
         None => model
       }
-    OpenFile(uri) => { ..model, selected: Some(uri), last_opened: Some(uri) }
+    OpenFile(uri) => { ..model, selected: Some(uri), last_opened: Some(uri), }
     SetActive(uri) =>
       continue_reveal({
         ..model,
@@ -536,7 +539,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
                 match base.root {
                   Some(root) =>
                     match root.with_resolved(uri, stat) {
-                      Some(root) => { ..base, root: Some(root) }
+                      Some(root) => { ..base, root: Some(root), }
                       None => base
                     }
                   None => base
@@ -559,7 +562,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
           match base.root {
             Some(root) =>
               match root.with_resolve_failed(uri) {
-                Some(root) => { ..base, root: Some(root) }
+                Some(root) => { ..base, root: Some(root), }
                 None => base
               }
             None => base
@@ -933,5 +936,11 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 1024, max_depth: 9, max_states: 1600, seed: 73, shrink_budget: 8192 }
+  {
+    cases: 1024,
+    max_depth: 9,
+    max_states: 1600,
+    seed: 73,
+    shrink_budget: 8192,
+  }
 }

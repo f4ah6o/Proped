@@ -50,5 +50,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 24, max_depth: 8, max_states: 64, seed: 7, shrink_budget: 1024 }
+  { cases: 24, max_depth: 8, max_states: 64, seed: 7, shrink_budget: 1024, }
 }

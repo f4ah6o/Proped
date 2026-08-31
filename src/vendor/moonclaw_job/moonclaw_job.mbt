@@ -182,7 +182,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
       if model.selected_run_id == run_id &&
         entry.run_id == run_id &&
         !timeline_contains(model.timeline, entry.id) {
-        { ..model, timeline: [..model.timeline, entry] }
+        { ..model, timeline: [..model.timeline, entry], }
       } else {
         model
       }
@@ -261,7 +261,7 @@ pub fn shrink(msg : Msg) -> Array[Msg] {
     SnapshotFailed(request_id, run_id, error) if run_id != "run-1" =>
       [SnapshotFailed(request_id, "run-1", error)]
     StreamEvent(run_id, entry) if run_id != "run-1" =>
-      [StreamEvent("run-1", { ..entry, run_id: "run-1" })]
+      [StreamEvent("run-1", { ..entry, run_id: "run-1", })]
     StreamClosed(run_id) if run_id != "run-1" => [StreamClosed("run-1")]
     _ => []
   }
@@ -459,5 +459,11 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 384, max_depth: 10, max_states: 720, seed: 103, shrink_budget: 4096 }
+  {
+    cases: 384,
+    max_depth: 10,
+    max_states: 720,
+    seed: 103,
+    shrink_budget: 4096,
+  }
 }

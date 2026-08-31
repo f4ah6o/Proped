@@ -124,5 +124,5 @@ pub fn machine() -> @proped.Machine[Int, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 32, max_depth: 10, max_states: 16, seed: 11, shrink_budget: 256 }
+  { cases: 32, max_depth: 10, max_states: 16, seed: 11, shrink_budget: 256, }
 }

@@ -120,7 +120,7 @@ fn with_entity_selection(
   let (selected_entity_id, selected_entity_ids) = normalize_entity_selection(
     model, primary, ids,
   )
-  { ..model, selected_entity_id, selected_entity_ids }
+  { ..model, selected_entity_id, selected_entity_ids, }
 }
 
 ///|
@@ -141,7 +141,7 @@ fn record_asset_request(model : Model, operation : String) -> Model {
     },
     domain: Assets,
   })
-  { ..model, pending_requests: pending, next_effect_id: id + 1 }
+  { ..model, pending_requests: pending, next_effect_id: id + 1, }
 }
 
 ///|
@@ -157,7 +157,7 @@ fn record_project_current_request(model : Model) -> Model {
     },
     domain: ProjectCurrent,
   })
-  { ..model, pending_requests: pending, next_effect_id: id + 1 }
+  { ..model, pending_requests: pending, next_effect_id: id + 1, }
 }
 
 ///|
@@ -218,7 +218,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
     }
     AssetFileChanged =>
       record_asset_request(
-        { ..model, status: "Asset file changed" },
+        { ..model, status: "Asset file changed", },
         "assets-list",
       )
     AssetsLoaded(request_id, fixture) => {
@@ -621,5 +621,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 512, max_depth: 9, max_states: 920, seed: 131, shrink_budget: 4096 }
+  { cases: 512, max_depth: 9, max_states: 920, seed: 131, shrink_budget: 4096, }
 }

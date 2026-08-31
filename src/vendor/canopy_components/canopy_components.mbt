@@ -137,7 +137,7 @@ fn update_resize(state : ResizeState, msg : Msg) -> ResizeState {
         }
         None => state
       }
-    ResizeEnd => { ..state, drag: None }
+    ResizeEnd => { ..state, drag: None, }
     ResizeNudge(dw, dh) => clamp_size(state, state.w + dw, state.h + dh)
     _ => state
   }
@@ -165,45 +165,45 @@ fn valid_focus(menu : MenuState, index : Int) -> Bool {
 ///|
 fn update_menu(menu : MenuState, msg : Msg) -> MenuState {
   match msg {
-    MenuOpen => { ..menu, open: true }
-    MenuClose => { ..menu, open: false }
+    MenuOpen => { ..menu, open: true, }
+    MenuClose => { ..menu, open: false, }
     MenuNext =>
       if menu.item_count == 0 {
-        { ..menu, focused: None }
+        { ..menu, focused: None, }
       } else {
         let next = match menu.focused {
           Some(index) => (index + 1) % menu.item_count
           None => 0
         }
-        { ..menu, focused: Some(next) }
+        { ..menu, focused: Some(next), }
       }
     MenuPrevious =>
       if menu.item_count == 0 {
-        { ..menu, focused: None }
+        { ..menu, focused: None, }
       } else {
         let previous = match menu.focused {
           Some(index) => (index + menu.item_count - 1) % menu.item_count
           None => menu.item_count - 1
         }
-        { ..menu, focused: Some(previous) }
+        { ..menu, focused: Some(previous), }
       }
-    MenuFirst => { ..menu, focused: first_focus(menu.item_count) }
+    MenuFirst => { ..menu, focused: first_focus(menu.item_count), }
     MenuLast =>
       if menu.item_count > 0 {
-        { ..menu, focused: Some(menu.item_count - 1) }
+        { ..menu, focused: Some(menu.item_count - 1), }
       } else {
-        { ..menu, focused: None }
+        { ..menu, focused: None, }
       }
     MenuFocus(index) =>
       if valid_focus(menu, index) {
-        { ..menu, focused: Some(index) }
+        { ..menu, focused: Some(index), }
       } else {
         menu
       }
     MenuActivate(index) => if valid_focus(menu, index) { menu } else { menu }
     MenuReset(count) => {
       let item_count = normalize_count(count)
-      { item_count, focused: first_focus(item_count), open: menu.open }
+      { item_count, focused: first_focus(item_count), open: menu.open, }
     }
     _ => menu
   }
@@ -237,15 +237,15 @@ fn tab_nav_target(tabs : TabsState, key : String) -> Int? {
 fn update_tabs(tabs : TabsState, msg : Msg) -> TabsState {
   match msg {
     TabSelect(index) =>
-      { ..tabs, selected: clamp_selected(index, tabs.tab_count) }
+      { ..tabs, selected: clamp_selected(index, tabs.tab_count), }
     TabKey(key) =>
       match tab_nav_target(tabs, key) {
-        Some(target) => { ..tabs, selected: target }
+        Some(target) => { ..tabs, selected: target, }
         None => tabs
       }
     TabReset(count, selected) => {
       let tab_count = normalize_count(count)
-      { tab_count, selected: clamp_selected(selected, tab_count) }
+      { tab_count, selected: clamp_selected(selected, tab_count), }
     }
     _ => tabs
   }
@@ -263,8 +263,8 @@ pub fn initial() -> Model {
       max_h: 220,
       drag: None,
     },
-    menu: { item_count: 3, focused: Some(0), open: false },
-    tabs: { tab_count: 3, selected: 0 },
+    menu: { item_count: 3, focused: Some(0), open: false, },
+    tabs: { tab_count: 3, selected: 0, },
   }
 }
 
@@ -580,5 +580,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 384, max_depth: 12, max_states: 720, seed: 79, shrink_budget: 4096 }
+  { cases: 384, max_depth: 12, max_states: 720, seed: 79, shrink_budget: 4096, }
 }

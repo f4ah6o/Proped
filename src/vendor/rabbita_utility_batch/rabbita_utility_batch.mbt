@@ -176,15 +176,15 @@ pub fn update(model : Model, msg : Msg) -> Model {
       if revision == model.symweb.draft_revision && model.symweb.dirty {
         {
           ..model,
-          symweb: { ..model.symweb, computed_revision: revision, dirty: false },
+          symweb: { ..model.symweb, computed_revision: revision, dirty: false, },
         }
       } else {
         model
       }
     SymwebOpenSettings =>
-      { ..model, symweb: { ..model.symweb, settings_open: true } }
+      { ..model, symweb: { ..model.symweb, settings_open: true, }, }
     SymwebCloseSettings =>
-      { ..model, symweb: { ..model.symweb, settings_open: false } }
+      { ..model, symweb: { ..model.symweb, settings_open: false, }, }
     SymwebToggleStructural =>
       {
         ..model,
@@ -195,7 +195,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     IssuesSelect(id) =>
       if id == 1 || id == 2 {
-        { ..model, issues: { ..model.issues, selected: id, notice: "" } }
+        { ..model, issues: { ..model.issues, selected: id, notice: "", }, }
       } else {
         model
       }
@@ -318,7 +318,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         id,
       )
       if found {
-        { ..model, proton: { ..model.proton, pending_invokes: pending } }
+        { ..model, proton: { ..model.proton, pending_invokes: pending, }, }
       } else {
         model
       }
@@ -327,14 +327,14 @@ pub fn update(model : Model, msg : Msg) -> Model {
       let generation = model.proton.generation + 1
       {
         ..model,
-        proton: { ..model.proton, generation, subscription_active: true },
+        proton: { ..model.proton, generation, subscription_active: true, },
       }
     }
     ProtonUnsubscribe => {
       let generation = model.proton.generation + 1
       {
         ..model,
-        proton: { ..model.proton, generation, subscription_active: false },
+        proton: { ..model.proton, generation, subscription_active: false, },
       }
     }
     ProtonEvent(generation) =>

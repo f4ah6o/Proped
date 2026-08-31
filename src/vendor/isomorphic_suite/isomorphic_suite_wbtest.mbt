@@ -23,7 +23,7 @@ test "stale Todo list overwrites a newer toggle result" {
   let toggling = update(loading, TodoToggle(1))
   let toggled = update(
     toggling,
-    TodoToggled(2201, { id: 1, text: "Review", done: true }, true),
+    TodoToggled(2201, { id: 1, text: "Review", done: true, }, true),
   )
   assert_true(toggled.todo.todos[0].done)
   let stale = update(toggled, TodoListLoaded(201, 0))

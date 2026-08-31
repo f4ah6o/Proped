@@ -6,5 +6,5 @@ pub(all) struct DiagramSize {
 
 ///|
 pub fn default_size() -> DiagramSize {
-  { width: 900.0, height: 640.0 }
+  { width: 900.0, height: 640.0, }
 }

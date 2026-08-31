@@ -102,13 +102,13 @@ pub fn initial() -> Model {
 pub fn update(model : Model, msg : Msg) -> Model {
   let app = model.app
   match msg {
-    SelectTab(tab) => { ..model, app: { ..app, active_tab: tab } }
+    SelectTab(tab) => { ..model, app: { ..app, active_tab: tab, }, }
     Tick =>
-      { app: { ..app, tick_count: app.tick_count + 1 }, pending_tick: false }
+      { app: { ..app, tick_count: app.tick_count + 1, }, pending_tick: false, }
     ToggleTicker => {
       let next_ticking = !app.ticking
       {
-        app: { ..app, ticking: next_ticking },
+        app: { ..app, ticking: next_ticking, },
         pending_tick: if app.ticking {
           true
         } else {
@@ -171,7 +171,12 @@ pub fn update(model : Model, msg : Msg) -> Model {
     MouseMoved(x, y) =>
       {
         ..model,
-        app: { ..app, mouse_moves: app.mouse_moves + 1, mouse_x: x, mouse_y: y },
+        app: {
+          ..app,
+          mouse_moves: app.mouse_moves + 1,
+          mouse_x: x,
+          mouse_y: y,
+        },
       }
   }
 }
@@ -437,5 +442,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 256, max_depth: 14, max_states: 640, seed: 43, shrink_budget: 4096 }
+  { cases: 256, max_depth: 14, max_states: 640, seed: 43, shrink_budget: 4096, }
 }

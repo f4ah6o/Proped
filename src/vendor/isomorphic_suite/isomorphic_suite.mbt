@@ -161,26 +161,26 @@ pub(all) enum Msg {
 ///|
 fn kanban_fixture(index : Int) -> KanbanState {
   let columns = [
-    { id: 1, title: "Backlog", position: 1000 },
-    { id: 2, title: "Done", position: 2000 },
+    { id: 1, title: "Backlog", position: 1000, },
+    { id: 2, title: "Done", position: 2000, },
   ]
   let cards = if index == 0 {
     [
-      { id: 1, column_id: 1, title: "Draft", position: 1000 },
-      { id: 2, column_id: 2, title: "Ship", position: 1000 },
+      { id: 1, column_id: 1, title: "Draft", position: 1000, },
+      { id: 2, column_id: 2, title: "Ship", position: 1000, },
     ]
   } else {
-    [{ id: 2, column_id: 2, title: "Ship", position: 1000 }]
+    [{ id: 2, column_id: 2, title: "Ship", position: 1000, }]
   }
-  { columns, cards, moving_card: 0, generation: 0 }
+  { columns, cards, moving_card: 0, generation: 0, }
 }
 
 ///|
 fn todo_fixture(index : Int) -> Array[TodoItem] {
   if index == 0 {
-    [{ id: 1, text: "Review", done: false }]
+    [{ id: 1, text: "Review", done: false, }]
   } else {
-    [{ id: 1, text: "Review", done: true }]
+    [{ id: 1, text: "Review", done: true, }]
   }
 }
 
@@ -188,11 +188,11 @@ fn todo_fixture(index : Int) -> Array[TodoItem] {
 fn note_fixture(index : Int) -> Array[NoteItem] {
   if index == 0 {
     [
-      { id: 1, title: "First", pinned: false },
-      { id: 2, title: "Pinned", pinned: true },
+      { id: 1, title: "First", pinned: false, },
+      { id: 2, title: "Pinned", pinned: true, },
     ]
   } else {
-    [{ id: 2, title: "Pinned", pinned: true }]
+    [{ id: 2, title: "Pinned", pinned: true, }]
   }
 }
 
@@ -201,7 +201,7 @@ pub fn initial() -> Model {
   {
     active: Kanban,
     kanban: kanban_fixture(0),
-    todo: { todos: todo_fixture(0), input: "", generation: 0 },
+    todo: { todos: todo_fixture(0), input: "", generation: 0, },
     note: {
       notes: note_fixture(0),
       title_input: "",
@@ -331,15 +331,16 @@ fn next_position(cards : Array[Card], column_id : Int) -> Int {
 ///|
 pub fn update(model : Model, msg : Msg) -> Model {
   match msg {
-    SwitchApp(app) => { ..model, active: app }
+    SwitchApp(app) => { ..model, active: app, }
     KanbanInit => record_request(model, KanbanBoard, 0)
     KanbanSelectCardToMove(id) =>
       if card_exists(model.kanban, id) {
-        { ..model, kanban: { ..model.kanban, moving_card: id } }
+        { ..model, kanban: { ..model.kanban, moving_card: id, }, }
       } else {
         model
       }
-    KanbanCancelMove => { ..model, kanban: { ..model.kanban, moving_card: 0 } }
+    KanbanCancelMove =>
+      { ..model, kanban: { ..model.kanban, moving_card: 0, }, }
     KanbanMoveCardTo(column_id, _target_index) => {
       let card_id = model.kanban.moving_card
       if card_id == 0 {
@@ -391,7 +392,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
           let loaded = kanban_fixture(fixture)
           {
             ..model,
-            kanban: { ..loaded, generation: model.kanban.generation },
+            kanban: { ..loaded, generation: model.kanban.generation, },
             pending: remove_request(model, request_id),
           }
         }
@@ -399,17 +400,18 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     KanbanDeleteCompleted(request_id, _id, _success) =>
       match find_request(model, request_id, KanbanDeleteCard) {
-        Some(_) => { ..model, pending: remove_request(model, request_id) }
+        Some(_) => { ..model, pending: remove_request(model, request_id), }
         None => model
       }
     TodoInit => record_request(model, TodoList, 0)
-    TodoInputChanged(value) => { ..model, todo: { ..model.todo, input: value } }
+    TodoInputChanged(value) =>
+      { ..model, todo: { ..model.todo, input: value, }, }
     TodoAdd => {
       if model.todo.input.is_empty() || model.todo.input.char_length() > 256 {
         return model
       }
       let next = record_request(model, TodoAdd, 0)
-      { ..next, todo: { ..next.todo, input: "" } }
+      { ..next, todo: { ..next.todo, input: "", }, }
     }
     TodoAdded(request_id, todo, success) =>
       match find_request(model, request_id, TodoAdd) {
@@ -508,7 +510,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         Some(_) =>
           {
             ..model,
-            todo: { ..model.todo, todos: todo_fixture(fixture) },
+            todo: { ..model.todo, todos: todo_fixture(fixture), },
             pending: remove_request(model, request_id),
           }
         None => model
@@ -516,11 +518,11 @@ pub fn update(model : Model, msg : Msg) -> Model {
     NoteInit => record_request(model, NoteList, 0)
     NoteSelect(id) =>
       if note_exists(model.note, id) {
-        { ..model, note: { ..model.note, selected_note_id: id } }
+        { ..model, note: { ..model.note, selected_note_id: id, }, }
       } else {
         model
       }
-    NoteDeselect => { ..model, note: { ..model.note, selected_note_id: 0 } }
+    NoteDeselect => { ..model, note: { ..model.note, selected_note_id: 0, }, }
     NoteTogglePin(id) =>
       if note_exists(model.note, id) {
         record_request(model, NotePin, id)
@@ -598,7 +600,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         Some(_) =>
           {
             ..model,
-            note: { ..model.note, notes: note_fixture(fixture) },
+            note: { ..model.note, notes: note_fixture(fixture), },
             pending: remove_request(model, request_id),
           }
         None => model
@@ -624,17 +626,21 @@ fn response_actions(model : Model, result : Array[Msg]) -> Unit {
       }
       TodoAdd => {
         result.push(
-          TodoAdded(request.id, { id: 2, text: "New todo", done: false }, true),
+          TodoAdded(request.id, { id: 2, text: "New todo", done: false, }, true),
         )
         result.push(
-          TodoAdded(request.id, { id: 2, text: "New todo", done: false }, false),
+          TodoAdded(
+            request.id,
+            { id: 2, text: "New todo", done: false, },
+            false,
+          ),
         )
       }
       TodoToggle => {
         let current = todo_by_id(model.todo, request.entity_id)
         match current {
           Some(todo) => {
-            let updated = { ..todo, done: !todo.done }
+            let updated = { ..todo, done: !todo.done, }
             result.push(TodoToggled(request.id, updated, true))
             result.push(TodoToggled(request.id, updated, false))
           }
@@ -653,7 +659,7 @@ fn response_actions(model : Model, result : Array[Msg]) -> Unit {
         let current = note_by_id(model.note, request.entity_id)
         match current {
           Some(note) => {
-            let updated = { ..note, pinned: !note.pinned }
+            let updated = { ..note, pinned: !note.pinned, }
             result.push(NotePinToggled(request.id, updated, true))
             result.push(NotePinToggled(request.id, updated, false))
           }
@@ -1099,5 +1105,11 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 512, max_depth: 14, max_states: 1400, seed: 97, shrink_budget: 8192 }
+  {
+    cases: 512,
+    max_depth: 14,
+    max_states: 1400,
+    seed: 97,
+    shrink_budget: 8192,
+  }
 }

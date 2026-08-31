@@ -7,7 +7,7 @@ test "workspace sync leaves a task modal without its selected task" {
     opened,
     WorkspaceMutated(TaskQuickMutation, {
       revision: 1,
-      tasks: [{ id: "TSK-2", title: "Write summary" }],
+      tasks: [{ id: "TSK-2", title: "Write summary", }],
     }),
   )
   assert_eq(synced.selection_task_id, None)

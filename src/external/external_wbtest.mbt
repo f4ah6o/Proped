@@ -30,9 +30,9 @@ test "source detector rejects incomplete candidates" {
 ///|
 test "response order generator enumerates all bounded permutations" {
   let effects = [
-    { id: 1, kind: NativeInvoke, operation: "one", payload: "" },
-    { id: 2, kind: NativeInvoke, operation: "two", payload: "" },
-    { id: 3, kind: NativeInvoke, operation: "three", payload: "" },
+    { id: 1, kind: NativeInvoke, operation: "one", payload: "", },
+    { id: 2, kind: NativeInvoke, operation: "two", payload: "", },
+    { id: 3, kind: NativeInvoke, operation: "three", payload: "", },
   ]
   let orders = response_orders(effects)
   assert_eq(orders.length(), 6)
@@ -43,8 +43,8 @@ test "response order generator enumerates all bounded permutations" {
 ///|
 test "effect identity detector rejects duplicates" {
   let effects = [
-    { id: 7, kind: HttpRequest, operation: "first", payload: "" },
-    { id: 7, kind: NativeInvoke, operation: "second", payload: "" },
+    { id: 7, kind: HttpRequest, operation: "first", payload: "", },
+    { id: 7, kind: NativeInvoke, operation: "second", payload: "", },
   ]
   assert_true(!effect_ids_unique(effects))
 }

@@ -87,7 +87,7 @@ fn with_transcript(
 ) -> Model {
   {
     ..model,
-    transcript: capped_append(model.transcript, { tone, label, body }),
+    transcript: capped_append(model.transcript, { tone, label, body, }),
   }
 }
 
@@ -107,20 +107,20 @@ fn command_can_send(model : Model) -> Bool {
 ///|
 pub fn update(model : Model, msg : Msg) -> Model {
   match msg {
-    UrlChanged(url) => { ..model, url_input: url }
-    DraftChanged(draft) => { ..model, draft_input: draft }
+    UrlChanged(url) => { ..model, url_input: url, }
+    DraftChanged(draft) => { ..model, draft_input: draft, }
     ClientConnectRequested => {
       let url = normalized_url(model.url_input)
       if url == "" {
         with_transcript(
-          { ..model, client_last_error: "client connect ignored: empty url" },
+          { ..model, client_last_error: "client connect ignored: empty url", },
           "error",
           "client",
           "connect ignored because url is empty",
         )
       } else {
         with_transcript(
-          { ..model, client_status: "connecting", client_last_error: "" },
+          { ..model, client_status: "connecting", client_last_error: "", },
           "system",
           "client",
           "connect -> \{url}",
@@ -129,7 +129,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
     }
     ClientDisconnectRequested =>
       with_transcript(
-        { ..model, client_status: "closing" },
+        { ..model, client_status: "closing", },
         "system",
         "client",
         "close requested",
@@ -163,7 +163,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
           model, "error", "client", "raw send ignored because the socket is not open or the draft is empty",
         )
       } else {
-        with_transcript({ ..model, draft_input: "" }, "self", "raw", text)
+        with_transcript({ ..model, draft_input: "", }, "self", "raw", text)
       }
     }
     ClientFailed(message) =>
@@ -178,7 +178,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
         "client",
         message,
       )
-    ClearTranscript => { ..model, transcript: [] }
+    ClearTranscript => { ..model, transcript: [], }
   }
 }
 
@@ -401,5 +401,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 320, max_depth: 16, max_states: 800, seed: 47, shrink_budget: 8192 }
+  { cases: 320, max_depth: 16, max_states: 800, seed: 47, shrink_budget: 8192, }
 }

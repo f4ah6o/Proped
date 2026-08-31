@@ -20,7 +20,7 @@ enum Msg {
 
 ///|
 fn initial() -> Model {
-  { query: "", results: "", next_id: 1, pending: [] }
+  { query: "", results: "", next_id: 1, pending: [], }
 }
 
 ///|
@@ -28,8 +28,8 @@ fn update(model : Model, msg : Msg) -> Model {
   match msg {
     Type(query) => {
       let pending = model.pending.copy()
-      pending.push({ id: model.next_id, query })
-      { ..model, query, next_id: model.next_id + 1, pending }
+      pending.push({ id: model.next_id, query, })
+      { ..model, query, next_id: model.next_id + 1, pending, }
     }
     Deliver(id) => {
       let pending : Array[Pending] = []
@@ -42,7 +42,7 @@ fn update(model : Model, msg : Msg) -> Model {
         }
       }
       match result {
-        Some(value) => { ..model, results: value, pending }
+        Some(value) => { ..model, results: value, pending, }
         None => model
       }
     }
@@ -141,7 +141,7 @@ fn properties() -> Array[@proped.Property[Model, Msg]] {
 
 ///|
 fn config() -> @proped.RunConfig {
-  { cases: 32, max_depth: 4, max_states: 64, seed: 7, shrink_budget: 256 }
+  { cases: 32, max_depth: 4, max_states: 64, seed: 7, shrink_budget: 256, }
 }
 
 ///|

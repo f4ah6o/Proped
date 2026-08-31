@@ -64,8 +64,8 @@ pub(all) enum Msg {
 ///|
 fn seed_tasks() -> Array[Task] {
   [
-    { id: "TSK-1", title: "Read paper" },
-    { id: "TSK-2", title: "Write summary" },
+    { id: "TSK-1", title: "Read paper", },
+    { id: "TSK-2", title: "Write summary", },
   ]
 }
 
@@ -130,7 +130,7 @@ fn record_effect(model : Model, operation : String, payload : String) -> Model {
 ///|
 fn clear_after_mutation(kind : MutationKind, model : Model) -> Model {
   match kind {
-    TaskQuickMutation => { ..model, task_menu_task_id: None }
+    TaskQuickMutation => { ..model, task_menu_task_id: None, }
     TaskDetailsMutation | CompleteMutation | ComposerMutation =>
       close_modal(model)
   }
@@ -194,11 +194,11 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     CloseModal | EscapePressed => close_modal(model)
     RouteChanged(route) => { ..close_modal(model), route, }
-    DraftChanged(title) => { ..model, composer_title: title }
+    DraftChanged(title) => { ..model, composer_title: title, }
     RequestTaskState(id, state) =>
       if task_exists(model.tasks, id) {
         record_effect(
-          { ..model, task_menu_task_id: None, error: None },
+          { ..model, task_menu_task_id: None, error: None, },
           "set_task_state",
           "task_id=\{id};state=\{state}",
         )
@@ -207,7 +207,7 @@ pub fn update(model : Model, msg : Msg) -> Model {
       }
     WorkspaceMutated(kind, snapshot) =>
       clear_after_mutation(kind, sync_workspace(model, snapshot))
-    WorkspaceMutationFailed(_, error) => { ..model, error: Some(error) }
+    WorkspaceMutationFailed(_, error) => { ..model, error: Some(error), }
   }
 }
 
@@ -218,7 +218,7 @@ fn snapshot(revision : Int, include_first : Bool) -> WorkspaceSnapshot {
     tasks: if include_first {
       seed_tasks()
     } else {
-      [{ id: "TSK-2", title: "Write summary" }]
+      [{ id: "TSK-2", title: "Write summary", }]
     },
   }
 }
@@ -509,5 +509,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 256, max_depth: 10, max_states: 720, seed: 89, shrink_budget: 4096 }
+  { cases: 256, max_depth: 10, max_states: 720, seed: 89, shrink_budget: 4096, }
 }

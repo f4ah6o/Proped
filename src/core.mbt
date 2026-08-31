@@ -19,7 +19,7 @@ pub fn[Model, Msg] state_property(
   name : String,
   check : (Model, String) -> Verdict,
 ) -> Property[Model, Msg] {
-  { name, state: Some(check), transition: None }
+  { name, state: Some(check), transition: None, }
 }
 
 ///|
@@ -28,7 +28,7 @@ pub fn[Model, Msg] transition_property(
   name : String,
   check : (Model, Msg, Model) -> Verdict,
 ) -> Property[Model, Msg] {
-  { name, state: None, transition: Some(check) }
+  { name, state: None, transition: Some(check), }
 }
 
 ///|
@@ -68,7 +68,7 @@ pub(all) struct RunConfig {
 
 ///|
 pub fn RunConfig::default() -> RunConfig {
-  { cases: 100, max_depth: 20, max_states: 500, seed: 1, shrink_budget: 1024 }
+  { cases: 100, max_depth: 20, max_states: 500, seed: 1, shrink_budget: 1024, }
 }
 
 ///|
@@ -314,7 +314,7 @@ fn add_diagnostic(
   message : String,
 ) -> Unit {
   if !diagnostic_exists(report, kind, identity, message) {
-    report.diagnostics.push({ kind, identity, message })
+    report.diagnostics.push({ kind, identity, message, })
   }
 }
 
@@ -340,7 +340,7 @@ fn observe_action(
       return
     }
   }
-  observed.push({ id: action_id, label, from, to })
+  observed.push({ id: action_id, label, from, to, })
 }
 
 ///|
@@ -386,7 +386,7 @@ fn[Model, Msg] add_model_snapshot(
       return
     }
   }
-  report.states.push({ id: state_id, html, depth, dependencies })
+  report.states.push({ id: state_id, html, depth, dependencies, })
 }
 
 ///|
@@ -396,7 +396,7 @@ fn[Model, Msg] replay_failure(
   trace : Array[Msg],
 ) -> FailureCandidate[Model]? {
   let mut model = machine.initial
-  let states : Array[ReplayState[Model]] = [{ model, depth: 0 }]
+  let states : Array[ReplayState[Model]] = [{ model, depth: 0, }]
   let structured_trace : Array[TransitionSnapshot] = []
   let initial_html = (machine.render)(model)
   match check_state(property, model, initial_html) {
@@ -422,17 +422,17 @@ fn[Model, Msg] replay_failure(
       action: (machine.describe_msg)(available_msg),
       to: next_id,
     })
-    states.push({ model: next, depth: depth + 1 })
+    states.push({ model: next, depth: depth + 1, })
     match check_transition(property, model, available_msg, next) {
       Fail(message) =>
-        return Some({ message, state_id: next_id, states, structured_trace })
+        return Some({ message, state_id: next_id, states, structured_trace, })
       Pass => ()
     }
     model = next
     let html = (machine.render)(model)
     match check_state(property, model, html) {
       Fail(message) =>
-        return Some({ message, state_id: next_id, states, structured_trace })
+        return Some({ message, state_id: next_id, states, structured_trace, })
       Pass => ()
     }
   }
@@ -603,7 +603,7 @@ priv struct DeterministicPrng {
 fn deterministic_prng(seed : Int) -> DeterministicPrng {
   let state = seed.reinterpret_as_uint().to_uint64()
   if state == 0UL {
-    { state: 0x9e3779b97f4a7c15UL }
+    { state: 0x9e3779b97f4a7c15UL, }
   } else {
     { state, }
   }

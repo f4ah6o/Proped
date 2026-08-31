@@ -64,14 +64,14 @@ let board : Array[Array[Tile]] = [
 ///|
 pub fn initial_world() -> World {
   {
-    player: { x: 2, y: 5 },
-    crates: [{ x: 3, y: 2 }, { x: 3, y: 3 }, { x: 3, y: 4 }],
+    player: { x: 2, y: 5, },
+    crates: [{ x: 3, y: 2, }, { x: 3, y: 3, }, { x: 3, y: 4, }],
   }
 }
 
 ///|
 pub fn initial() -> Model {
-  { history: [initial_world()], cursor: 0 }
+  { history: [initial_world()], cursor: 0, }
 }
 
 ///|
@@ -99,33 +99,33 @@ fn crate_index_at(crates : Array[Pos], position : Pos) -> Int? {
 ///|
 fn direction_delta(direction : Direction) -> Pos {
   match direction {
-    Up => { x: 0, y: -1 }
-    Down => { x: 0, y: 1 }
-    Left => { x: -1, y: 0 }
-    Right => { x: 1, y: 0 }
+    Up => { x: 0, y: -1, }
+    Down => { x: 0, y: 1, }
+    Left => { x: -1, y: 0, }
+    Right => { x: 1, y: 0, }
   }
 }
 
 ///|
 pub fn try_move(direction : Direction, world : World) -> World? {
   let delta = direction_delta(direction)
-  let target = { x: world.player.x + delta.x, y: world.player.y + delta.y }
+  let target = { x: world.player.x + delta.x, y: world.player.y + delta.y, }
   if tile_at(target) == Wall {
     return None
   }
   match crate_index_at(world.crates, target) {
     Some(crate_index) => {
-      let crate_target = { x: target.x + delta.x, y: target.y + delta.y }
+      let crate_target = { x: target.x + delta.x, y: target.y + delta.y, }
       if tile_at(crate_target) == Wall ||
         crate_index_at(world.crates, crate_target) is Some(_) {
         None
       } else {
         let crates = world.crates.copy()
         crates[crate_index] = crate_target
-        Some({ player: target, crates })
+        Some({ player: target, crates, })
       }
     }
-    None => Some({ ..world, player: target })
+    None => Some({ ..world, player: target, })
   }
 }
 
@@ -150,12 +150,12 @@ pub fn update(model : Model, msg : Msg) -> Model {
     Move(direction) =>
       match try_move(direction, model.history[model.cursor]) {
         Some(next) =>
-          { history: branch_history(model, next), cursor: model.cursor + 1 }
+          { history: branch_history(model, next), cursor: model.cursor + 1, }
         None => model
       }
     JumpTo(point) => {
       let index = @string.parse_int(point) catch { _ => 0 }
-      { ..model, cursor: clamp(0, model.history.length() - 1, index) }
+      { ..model, cursor: clamp(0, model.history.length() - 1, index), }
     }
   }
 }
@@ -287,7 +287,7 @@ pub fn view(model : Model) -> @rabbita.Val[@rabbita.Html] {
   for y = 0; y < board.length(); y = y + 1 {
     let cells : Array[@rabbita.Html] = []
     for x = 0; x < board[y].length(); x = x + 1 {
-      let position = { x, y }
+      let position = { x, y, }
       cells.push(@html.span(class=tile_class(world, position), "\{x},\{y}"))
     }
     rows.push(@html.div(class="board-row", cells))
@@ -392,5 +392,5 @@ pub fn machine() -> @proped.Machine[Model, Msg] {
 
 ///|
 pub fn default_config() -> @proped.RunConfig {
-  { cases: 192, max_depth: 12, max_states: 480, seed: 41, shrink_budget: 4096 }
+  { cases: 192, max_depth: 12, max_states: 480, seed: 41, shrink_budget: 4096, }
 }

@@ -68,17 +68,17 @@ pub fn make_circle_diagram(
   let bounds = PlotBounds::covering_diagram_points(points, [
     no_load, locked_rotor, max_torque,
   ])
-  { params, points, bounds, no_load, locked_rotor, max_torque }
+  { params, points, bounds, no_load, locked_rotor, max_torque, }
 }
 
 ///|
 fn DiagramPoint::from_operating_point(point : OperatingPoint) -> Self {
-  { x: -point.input_current.im, y: point.input_current.re, point }
+  { x: -point.input_current.im, y: point.input_current.re, point, }
 }
 
 ///|
 fn PlotBounds::default() -> Self {
-  { min_x: 0.0, max_x: 1.0, min_y: 0.0, max_y: 1.0 }
+  { min_x: 0.0, max_x: 1.0, min_y: 0.0, max_y: 1.0, }
 }
 
 ///|

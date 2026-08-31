@@ -20,7 +20,7 @@ jobs:
   benchmark:
     if: ${{ github.event_name != 'pull_request' }}
     name: ${{ matrix.label }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -64,36 +64,70 @@ jobs:
           sudo apt-get install --yes bubblewrap
           npx --prefix web/playwright-browser playwright install --with-deps --only-shell chromium
 
+      - name: Verify strict sandbox backend
+        env:
+          PROPED_REQUIRE_PRIVATE_OVERLAY: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUTPUT_ROOT"
+          node scripts/test_web_execution_sandbox.mjs --live \
+            --output "$OUTPUT_ROOT/runtime-preflight.json"
+
       - name: Restore previous benchmark summary
         id: previous
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          previous_dir="$RUNNER_TEMP/previous-${{ matrix.id }}"
-          mkdir -p "$previous_dir"
+          previous_root="$RUNNER_TEMP/previous-${{ matrix.id }}"
+          mkdir -p "$previous_root"
 
-          artifact_id="$(
+          artifact_id=""
+          previous_summary=""
+          while IFS=$'\t' read -r candidate_id candidate_run_id; do
+            if [[ -z "$candidate_id" || -z "$candidate_run_id" ]]; then
+              continue
+            fi
+
+            if ! run_contract="$(
+              gh api \
+                -H "Accept: application/vnd.github+json" \
+                "/repos/${GITHUB_REPOSITORY}/actions/runs/${candidate_run_id}" \
+                --jq '[.conclusion, .name, .head_branch] | @tsv'
+            )"; then
+              continue
+            fi
+            IFS=$'\t' read -r run_conclusion run_name run_branch <<< "$run_contract"
+            if [[ "$run_conclusion" != "success" || "$run_name" != "OSS Campaign" || "$run_branch" != "main" ]]; then
+              continue
+            fi
+
+            candidate_dir="$previous_root/$candidate_id"
+            mkdir -p "$candidate_dir"
+            if ! curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${candidate_id}/zip" \
+              -o "$candidate_dir/artifact.zip"; then
+              continue
+            fi
+            if ! unzip -q "$candidate_dir/artifact.zip" -d "$candidate_dir/artifact"; then
+              continue
+            fi
+            if candidate_summary="$(node scripts/validate_oss_campaign_artifact.mjs "$candidate_dir/artifact" --summary-path)"; then
+              artifact_id="$candidate_id"
+              previous_summary="$candidate_summary"
+              break
+            fi
+          done < <(
             gh api \
               -H "Accept: application/vnd.github+json" \
               "/repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${{ matrix.artifact }}&per_page=100" \
-              --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | reverse | .[0].id // empty'
-          )"
+              --jq '.artifacts | map(select(.expired == false)) | sort_by(.created_at) | reverse | .[] | [.id, .workflow_run.id] | @tsv'
+          )
 
-          if [[ -z "$artifact_id" ]]; then
-            echo "summary=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          curl -fsSL \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
-            -o "$previous_dir/artifact.zip"
-          unzip -q "$previous_dir/artifact.zip" -d "$previous_dir/artifact"
-
-          previous_summary="$(find "$previous_dir/artifact" -type f -name summary.json -print -quit)"
+          echo "artifact_id=$artifact_id" >> "$GITHUB_OUTPUT"
           echo "summary=$previous_summary" >> "$GITHUB_OUTPUT"
 
       - name: Materialize pinned OSS corpus
@@ -120,6 +154,9 @@ jobs:
             --sandbox-mode strict \
             "${previous_args[@]}"
 
+      - name: Validate campaign artifact
+        run: node scripts/validate_oss_campaign_artifact.mjs "$OUTPUT_ROOT"
+
       - name: Publish KPI summary
         if: always()
         env:
@@ -142,6 +179,7 @@ jobs:
 
           const output = process.env.OUTPUT_ROOT;
           const summary = JSON.parse(fs.readFileSync(path.join(output, "summary.json"), "utf8"));
+          const preflight = JSON.parse(fs.readFileSync(path.join(output, "runtime-preflight.json"), "utf8"));
           const percent = (value) => typeof value === "number" ? `${(value * 100).toFixed(1)}%` : "n/a";
           const yesNo = (value) => value === true ? "yes" : value === false ? "no" : "n/a";
           const shortSha = (value) => typeof value === "string" ? value.slice(0, 12) : "n/a";
@@ -151,12 +189,21 @@ jobs:
           const findingDelta = summary.findingQualityRegression ?? null;
 
           const metadata = {
-            schemaVersion: 1,
+            schemaVersion: 2,
             propedSha: process.env.GITHUB_SHA,
             workflowRunId: process.env.GITHUB_RUN_ID,
             workflowRunAttempt: process.env.GITHUB_RUN_ATTEMPT,
             corpus: summary.corpus,
             benchmarkSemanticHash: summary.semanticHash,
+            strictSandboxPreflight: {
+              ok: preflight.ok,
+              diagnostic: preflight.diagnostic,
+              platform: preflight.platform,
+              backend: preflight.backend,
+              loopbackAllowed: preflight.loopbackAllowed,
+              networkDenied: preflight.networkDenied,
+              privateWorkspaceOverlay: preflight.privateWorkspaceOverlay,
+            },
           };
           fs.writeFileSync(path.join(output, "run-metadata.json"), `${JSON.stringify(metadata, null, 2)}\n`);
 
@@ -171,6 +218,7 @@ jobs:
             `| Intervention projects | ${summary.interventionProjectCount}/${summary.projectCount} |`,
             `| Deterministic replay | ${summary.deterministicReplayProjectCount}/${summary.replayObservedProjectCount} (${percent(summary.deterministicReplayRate)}) |`,
             `| Project-specific adapter LOC | ${summary.projectSpecificAdapterLoc} |`,
+            `| Strict sandbox preflight | ${preflight.ok ? "pass" : "fail"} (${preflight.backend ?? "unknown"}) |`,
             `| Deterministic finding groups | ${finding.deterministicFindingGroups ?? 0} |`,
             `| Replayable finding groups | ${finding.replayableFindingGroups ?? 0} |`,
             `| Actionable finding groups | ${finding.actionableFindingGroups ?? 0} (${percent(finding.actionableFindingRate)}) |`,

@@ -22,6 +22,29 @@ const TMP = path.join(ROOT, ".tmp/web-execution-sandbox-test");
 const WRITABLE = path.join(TMP, "writable");
 const MAC_HOME = path.join(TMP, "mac-home");
 const MAC_CREDENTIAL = path.join(TMP, "credential.txt");
+
+function optionValue(name) {
+  const index = process.argv.indexOf(name);
+  if (index === -1) return null;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith("--")) throw new Error(`${name} requires a path`);
+  return path.resolve(value);
+}
+
+const live = process.argv.includes("--live");
+const preflightOutput = optionValue("--output");
+if (preflightOutput && !live) throw new Error("--output requires --live");
+
+function writePreflightReport(report) {
+  if (!preflightOutput) return;
+  fs.mkdirSync(path.dirname(preflightOutput), { recursive: true });
+  const temporary = `${preflightOutput}.tmp-${process.pid}`;
+  fs.writeFileSync(temporary, `${JSON.stringify(report, null, 2)}\n`);
+  fs.renameSync(temporary, preflightOutput);
+}
+
+let preflightReport = null;
+
 fs.rmSync(TMP, { recursive: true, force: true });
 fs.mkdirSync(WRITABLE, { recursive: true });
 fs.mkdirSync(MAC_HOME, { recursive: true });
@@ -168,7 +191,6 @@ try {
     process: "constrained",
   });
 
-  const live = process.argv.includes("--live");
   if (live) {
     const sourceFile = path.join(TMP, "source-read-only.txt");
     const allowedFile = path.join(WRITABLE, "artifact.txt");
@@ -182,6 +204,31 @@ try {
     if (process.platform === "linux") {
       const capabilities = strictSandboxCapabilities();
       assert.equal(capabilities.available, true, capabilities.reason);
+      const loopbackProbe = String.raw`
+const net = require('node:net');
+const server = net.createServer((socket) => socket.end('ok'));
+server.once('error', () => process.exit(1));
+server.listen(0, '127.0.0.1', () => {
+  const socket = net.createConnection({ host: '127.0.0.1', port: server.address().port });
+  let value = '';
+  socket.on('data', (chunk) => { value += chunk; });
+  socket.on('end', () => server.close(() => process.exit(value === 'ok' ? 0 : 1)));
+  socket.on('error', () => process.exit(1));
+});
+`;
+      const loopbackInvocation = buildStrictSandboxInvocation({
+        command: [process.execPath, "-e", loopbackProbe],
+        cwd: ROOT,
+        repositoryRoot: ROOT,
+      });
+      const loopbackCompleted = spawnSync(loopbackInvocation.executable, loopbackInvocation.args, {
+        cwd: ROOT,
+        encoding: "utf8",
+        timeout: 5_000,
+        env: environment,
+      });
+      assert.equal(loopbackCompleted.status, 0, `${loopbackCompleted.stdout}\n${loopbackCompleted.stderr}`);
+
       const probe = String.raw`
 const fs = require('node:fs');
 const net = require('node:net');
@@ -220,7 +267,10 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
         env: environment,
       });
       assert.equal(completed.status, 0, `${completed.stdout}\n${completed.stderr}`);
-      const result = JSON.parse(completed.stdout.trim().split(/\r?\n/).filter(Boolean).at(-1));
+      const result = {
+        ...JSON.parse(completed.stdout.trim().split(/\r?\n/).filter(Boolean).at(-1)),
+        loopbackAllowed: true,
+      };
       assert.deepEqual(result, {
         credentialsDenied: true,
         sourceReadOnly: true,
@@ -230,8 +280,22 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
         hostProcessHidden: true,
         childProcessPolicyInherited: true,
         networkDenied: true,
+        loopbackAllowed: true,
       });
       console.log(JSON.stringify({ ok: true, runtime: "web-execution-sandbox-live", ...result, backend: capabilities.backend }));
+      preflightReport = {
+        schemaVersion: 1,
+        ok: true,
+        runtime: "strict-sandbox-preflight",
+        diagnostic: "strict_sandbox_preflight_passed",
+        platform: "linux",
+        backend: capabilities.backend,
+        capabilities: capabilities.capabilities,
+        ...result,
+        privateWorkspaceOverlay: false,
+        stagePersistence: false,
+        hostCheckoutImmutable: false,
+      };
 
       const overlayHostSource = path.join(TMP, "overlay-host-source.txt");
       const overlayHostGenerated = path.join(TMP, "overlay-generated.txt");
@@ -267,6 +331,12 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
           }
           assert.equal(fs.readFileSync(overlayHostSource, "utf8"), "host-original\n");
           assert.equal(fs.existsSync(overlayHostGenerated), false);
+          Object.assign(preflightReport, {
+            privateWorkspaceOverlay: true,
+            workspaceOverlayKind: workspaceOverlay.kind,
+            stagePersistence: true,
+            hostCheckoutImmutable: true,
+          });
           console.log(JSON.stringify({ ok: true, runtime: "web-execution-sandbox-private-worktree-live", stagePersistence: true, hostCheckoutImmutable: true }));
         } finally {
           cleanupStrictSandboxWorkspaceOverlay(workspaceOverlay);
@@ -388,7 +458,7 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
         childProcessPolicyInherited: true,
         networkDenied: true,
       });
-      console.log(JSON.stringify({
+      const macosLiveReport = {
         ok: true,
         runtime: "web-execution-sandbox-live",
         ...result,
@@ -396,7 +466,15 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
         hostHomeReadIsolation: capabilities.hostHomeReadIsolation,
         backend: capabilities.backend,
         capabilities: capabilities.capabilities,
-      }));
+      };
+      console.log(JSON.stringify(macosLiveReport));
+      preflightReport = {
+        schemaVersion: 1,
+        ...macosLiveReport,
+        runtime: "strict-sandbox-preflight",
+        diagnostic: "constrained_sandbox_preflight_passed",
+        platform: "darwin",
+      };
     } else {
       throw new Error("--live sandbox probe requires Linux or macOS");
     }
@@ -404,6 +482,9 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
     assert.equal(fs.readFileSync(sourceFile, "utf8"), "original\n");
     assert.equal(fs.existsSync(gitProbe), false);
     assert.equal(fs.existsSync(filesystemEscapeProbe), false);
+    assert.ok(preflightReport, "live sandbox preflight must produce a report");
+    writePreflightReport(preflightReport);
+    console.log(JSON.stringify(preflightReport));
   } else {
     console.log(JSON.stringify({
       ok: true,
@@ -414,6 +495,22 @@ socket.once('timeout', () => { socket.destroy(); finish(true); });
       writablePathConfinement: true,
     }));
   }
+} catch (error) {
+  if (live) {
+    const failureReport = {
+      schemaVersion: 1,
+      ok: false,
+      runtime: "strict-sandbox-preflight",
+      diagnostic: "strict_sandbox_preflight_failed",
+      platform: process.platform,
+      message: String(error?.message ?? error).slice(-2000),
+    };
+    try {
+      writePreflightReport(failureReport);
+    } catch {}
+    console.error(JSON.stringify(failureReport));
+  }
+  throw error;
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true });
 }

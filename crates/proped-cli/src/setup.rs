@@ -1483,8 +1483,8 @@ impl Sha256 {
             0xc67178f2,
         ];
         let mut words = [0u32; 64];
-        for (index, chunk) in block.chunks_exact(4).take(16).enumerate() {
-            words[index] = u32::from_be_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
+        for (word, chunk) in words[..16].iter_mut().zip(block.as_chunks::<4>().0) {
+            *word = u32::from_be_bytes(*chunk);
         }
         for index in 16..64 {
             let s0 = words[index - 15].rotate_right(7)

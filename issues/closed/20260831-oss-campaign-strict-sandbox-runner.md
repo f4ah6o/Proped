@@ -1,7 +1,8 @@
 # Restore OSS Campaign strict-sandbox execution on hosted Ubuntu
 
-Status: open
+Status: closed
 Created: 2026-08-31
+Updated: 2026-08-31
 Priority: P1
 
 ## Summary
@@ -109,13 +110,38 @@ Do not change host user-namespace/AppArmor sysctls globally, patch Bubblewrap to
 
 ## Acceptance criteria
 
-- [ ] The OSS workflow has a deterministic strict-sandbox live preflight on its actual hosted runner.
-- [ ] The Linux preflight proves both loopback communication and external-network denial.
-- [ ] A backend startup failure terminates before corpus execution with one infrastructure-level diagnostic.
-- [ ] Failed or runtime-invalid artifacts are never selected as `--previous` input.
-- [ ] Production external corpus runs all 11 pinned targets with 11/11 auto-onboarding, zero interventions, deterministic replay for every observed target, and adapter LOC 0.
-- [ ] Frontier results reflect target/runtime capability rather than a shared Bubblewrap startup failure.
-- [ ] A manual `OSS Campaign` dispatch is green before waiting for the next schedule.
-- [ ] No production/frontier threshold, network-denial rule, filesystem/process isolation rule, privacy rule, or target revision is weakened.
-- [ ] The static workflow regression test and relevant sandbox/benchmark tests pass.
-- [ ] Hosted completion evidence records the exact revision, runner image/version, Bubblewrap version, preflight result, production/frontier job results, and workflow run URL.
+- [x] The OSS workflow has a deterministic strict-sandbox live preflight on its actual hosted runner.
+- [x] The Linux preflight proves both loopback communication and external-network denial.
+- [x] A backend startup failure terminates before corpus execution with one infrastructure-level diagnostic.
+- [x] Failed or runtime-invalid artifacts are never selected as `--previous` input.
+- [x] Production external corpus runs all 11 pinned targets with 11/11 auto-onboarding, zero interventions, deterministic replay for every observed target, and adapter LOC 0.
+- [x] Frontier results reflect target/runtime capability rather than a shared Bubblewrap startup failure.
+- [x] A manual `OSS Campaign` dispatch is green before waiting for the next schedule.
+- [x] No production/frontier threshold, network-denial rule, filesystem/process isolation rule, privacy rule, or target revision is weakened.
+- [x] The static workflow regression test and relevant sandbox/benchmark tests pass.
+- [x] Hosted completion evidence records the exact revision, runner image/version, Bubblewrap version, preflight result, production/frontier job results, and workflow run URL.
+
+## Resolution
+
+Implemented in `196560379e5e49d3bcaa09534a30f57a768679d4` and `d0c0886df5ab927734618efe436c48011f54d30f`:
+
+- pinned the campaign to `ubuntu-26.04`;
+- added an exact-identity live preflight that writes `runtime-preflight.json` and proves loopback, external-network denial, filesystem/process isolation, credential denial, private-overlay persistence, and host-checkout immutability;
+- stopped the workflow before corpus materialization when the preflight fails, while retaining a stable failure marker for the always-uploaded diagnostic artifact;
+- restricted longitudinal baseline restoration to successful `OSS Campaign` runs on `main` whose artifact has a passing strict Linux/Bubblewrap preflight and a passing schema-v3 benchmark summary;
+- added static workflow and artifact-validation regression tests to CI;
+- fixed the follow-on browser lookup exposed by the first hosted verification by pinning `PLAYWRIGHT_BROWSERS_PATH` under the checkout, so the relocated sandbox `HOME=/tmp` cannot hide the installed Chromium runtime.
+
+The first verification run, [33353587236](https://github.com/f4ah6o/Proped/actions/runs/33353587236), proved the repaired Bubblewrap envelope and then failed production because Playwright searched the relocated `/tmp/.cache`. It was canceled after that independent runtime-path defect was diagnosed, and its failed artifact is ineligible as a baseline under the new validator.
+
+## Hosted completion evidence
+
+- Manual workflow: [OSS Campaign run 33353858212](https://github.com/f4ah6o/Proped/actions/runs/33353858212), conclusion `success`.
+- Revision: `d0c0886df5ab927734618efe436c48011f54d30f`.
+- Runner: `ubuntu-26.04`, image version `20260824.116.1`.
+- Sandbox backend: Bubblewrap `0.11.1-1ubuntu0.1`.
+- Preflight: `strict_sandbox_preflight_passed` for both matrix jobs with strict filesystem/network/process capabilities, `loopbackAllowed=true`, `networkDenied=true`, `privateWorkspaceOverlay=true`, `stagePersistence=true`, and `hostCheckoutImmutable=true`.
+- Production: success; 11/11 auto-onboarded, 0 intervention projects, 11/11 deterministic replay, adapter LOC 0; semantic hash `040f397e32348e425758af964a96ca75e1ea129b9b729ca6ce3e4088abe65281`.
+- Frontier: success; 4/7 auto-onboarded, 4/4 observed deterministic replay, three target-specific interventions, adapter LOC 0; no shared Bubblewrap startup failure; semantic hash `155fea6a68808d99a3b267f84308d59d797c6c02917f3d2383104f1dc715c4ea`.
+- Both uploaded artifacts passed `oss_campaign_artifact_valid`.
+- Local regression coverage passed: `test_web_execution_sandbox.mjs` (including macOS live report generation), `test_oss_campaign_artifact.mjs`, `test_oss_campaign_workflow.mjs`, `test_github_actions_workflow.mjs`, `test_web_project_benchmark.mjs`, YAML parsing, and `git diff --check`.

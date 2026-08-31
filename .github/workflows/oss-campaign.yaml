@@ -38,6 +38,7 @@ jobs:
     env:
       CHECKOUT_ROOT: ${{ github.workspace }}/.tmp/oss-campaign/${{ matrix.id }}/checkouts
       OUTPUT_ROOT: ${{ github.workspace }}/.proped/oss-campaign/${{ matrix.id }}
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
 
     steps:
       - name: Checkout Proped

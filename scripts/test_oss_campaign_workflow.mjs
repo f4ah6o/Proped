@@ -20,6 +20,7 @@ const stepBlock = (name, nextName) => {
 
 assert.match(workflow, /runs-on: ubuntu-26\.04/);
 assert.doesNotMatch(workflow, /runs-on: ubuntu-latest/);
+assert.ok(workflow.includes("PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright"));
 
 const order = [
   "Install browser runtime",

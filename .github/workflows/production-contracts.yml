@@ -30,10 +30,10 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -67,18 +67,18 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache Node 20 frontier runtime
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20.20.0
+          node-version: 24
 
       - name: Register Node 20 frontier runtime
         run: echo "PROPED_NODE_RUNTIME_PATHS=$(command -v node)" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -134,7 +134,7 @@ jobs:
               --sandbox-mode strict
 
       - name: Upload shard evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-shard-${{ matrix.corpus }}-${{ matrix.shard }}
           path: .proped/shards/*.json
@@ -154,18 +154,18 @@ jobs:
           - fresh-b
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache Node 20 frontier runtime
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20.20.0
+          node-version: 24
 
       - name: Register Node 20 frontier runtime
         run: echo "PROPED_NODE_RUNTIME_PATHS=$(command -v node)" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -219,7 +219,7 @@ jobs:
               --prepare-timeout-ms 300000
 
       - name: Upload fresh campaign evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-actionable-acceptance-${{ matrix.campaign }}
           path: .proped/actionable-acceptance/${{ matrix.campaign }}.json
@@ -233,15 +233,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Download fresh campaign evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: production-actionable-acceptance-*
           path: .proped/actionable-acceptance
@@ -256,7 +256,7 @@ jobs:
             --output .proped/actionable-acceptance/summary.json
 
       - name: Upload acceptance summary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-actionable-acceptance
           path: .proped/actionable-acceptance/summary.json
@@ -273,15 +273,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Download shard evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: production-shard-*
           path: .proped/shards
@@ -310,7 +310,7 @@ jobs:
 
       - name: Upload aggregate evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-contract-aggregate
           path: .proped/aggregate/*.json

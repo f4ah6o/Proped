@@ -21,7 +21,7 @@ jobs:
       first_release: ${{ steps.release_state.outputs.first_release }}
     steps:
       - name: Checkout selected source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -59,7 +59,7 @@ jobs:
           python3 scripts/set_version.py "$RELEASE_VERSION" --provenance "${SOURCE_SHA:0:7}"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -117,7 +117,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout immutable release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.tag }}
 
@@ -128,7 +128,7 @@ jobs:
         run: python scripts/package_native_cli.py --output dist
 
       - name: Upload native CLI artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: proped-${{ runner.os }}-${{ runner.arch }}
           path: dist/*
@@ -141,12 +141,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout immutable release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.tag }}
 
       - name: Download native CLI artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: proped-*
           path: dist
